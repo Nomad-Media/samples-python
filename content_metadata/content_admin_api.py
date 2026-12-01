@@ -12,11 +12,10 @@ def add_tag_or_collection_main():
         CONTENT_DEFINITION = input(f"Enter content definition of the {TYPE}: ")
         NAME = input(f"Enter the name of the {TYPE}: ")
         CREATE_NEW = True if input(f"Do you want to create a {TYPE} (y/n): ") == "y" else False
-        TAG_ID = input(f"Enter the {TYPE} id: ") if not CREATE_NEW else ""
-        CREATE_NEW_BOOL = True if CREATE_NEW == "true" else False
+        TAG_ID = input(f"Enter the {TYPE} id: ") if not CREATE_NEW else None
 
         print(f"Adding {TYPE}")
-        TAG_INFO = nomad_sdk.add_tag_or_collection(TYPE, CONTENT_ID, CONTENT_DEFINITION, NAME, TAG_ID, CREATE_NEW_BOOL)
+        TAG_INFO = nomad_sdk.add_tag_or_collection(TYPE, CONTENT_ID, CONTENT_DEFINITION, NAME, TAG_ID, CREATE_NEW)
         print(json.dumps(TAG_INFO, indent=4))
     except:
         raise Exception()
@@ -30,7 +29,7 @@ def remove_tag_or_collection_main():
         CONTENT_DEFINITION = input(f"Enter content definition of the {TYPE}: ")
 
         print(f"Removing {TYPE}")
-        REMOVE_TAG_INFO = nomad_sdk.remove_tag_or_collection(TYPE, CONTENT_ID, TAG_ID, CONTENT_DEFINITION)
+        REMOVE_TAG_INFO = nomad_sdk.remove_tag_or_collection(TYPE, CONTENT_ID, CONTENT_DEFINITION, TAG_ID)
         print(json.dumps(REMOVE_TAG_INFO, indent=4))
     except:
         raise Exception()
@@ -74,8 +73,8 @@ def delete_related_content_main():
 def add_custom_properties_main():
     try:
         ASSET_ID = input("Enter the asset id of the asset you want to add the custom property to: ")
-        DISPLAY_NAME = input("Enter the name of the asset you want to add the custom property to: ") if input("Do you want to add a display name (y/n): ") == "y" else ""
-        DISPLAY_DATE = input("Enter the date of the asset you want to add the custom property to: ") if input("Do you want to add a display date (y/n): ") == "y" else ""
+        DISPLAY_NAME = input("Enter the name of the asset you want to add the custom property to: ") if input("Do you want to add a display name (y/n): ") == "y" else None
+        DISPLAY_DATE = input("Enter the date of the asset you want to add the custom property to: ") if input("Do you want to add a display date (y/n): ") == "y" else None
         CUSTOM_PROPERTIES = {}
         while True:
             propertyName = input("Enter the name for the property: ")
@@ -85,8 +84,12 @@ def add_custom_properties_main():
             USER_INPUT = input("Do you want to add another property (y/n): ")
             if USER_INPUT == "n":
                 break
+
+        AVAILABLE_START_DATE = input("Enter the available start date of the asset: ") if input("Do you want to add an available start date (y/n): ") == "y" else None
+        AVAILABLE_END_DATE = input("Enter the available end date of the asset: ") if input("Do you want to add an available end date (y/n): ") == "y" else None
             
-        INFO = nomad_sdk.add_custom_properties(ASSET_ID, DISPLAY_NAME, DISPLAY_DATE, CUSTOM_PROPERTIES)
+        INFO = nomad_sdk.add_custom_properties(ASSET_ID, DISPLAY_NAME, DISPLAY_DATE, CUSTOM_PROPERTIES,
+                                               AVAILABLE_START_DATE, AVAILABLE_END_DATE)
         print(json.dumps(INFO, indent=4))
     except:
         raise Exception()

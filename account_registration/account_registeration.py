@@ -13,8 +13,9 @@ def register_user():
         LAST_NAME = input("Enter last name: ")
         EMAIL = input("Enter email: ")
         PASSWORD = input("Enter password: ")
+        PROPERTIES = json.loads(input("Enter properties (JSON): ")) if input("Do you want to add properties (y/n): ") == "y" else None
 
-        REGISTER_INFO = nomad_sdk.register(EMAIL, FIRST_NAME, LAST_NAME, PASSWORD)
+        REGISTER_INFO = nomad_sdk.register(EMAIL, FIRST_NAME, LAST_NAME, PASSWORD, PROPERTIES)
         print(json.dumps(REGISTER_INFO, indent=4))
 
         print("An email has been sent to you with a 6 digit code")

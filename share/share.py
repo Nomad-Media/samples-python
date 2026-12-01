@@ -39,7 +39,8 @@ def share():
         shared_link = get_input("shared link", False)
         owner_id = get_input("owner id", False)
         expiration_date = get_input("expiration date", False)
-        nomad_users = get_list("nomad user", ["id", "description"], False)
+        asset_id = get_input("asset id", False)
+        shared_users = get_list("shared user", ["id", "description"], False)
 
         response = nomad_sdk.share(
             id,
@@ -53,7 +54,8 @@ def share():
             shared_link,
             owner_id,
             expiration_date,
-            nomad_users
+            asset_id,
+            shared_users
         )
         print(json.dumps(response, indent=4))
     except Exception as e:
@@ -84,12 +86,13 @@ def update_share():
         shared_duration = get_dict("shared duration", ["id"], False)
         shared_permissions = get_list("shared permission", ["id", "description"], False)
         shared_type = get_dict("shared type", ["id", "description"], False)
-        shared_status = get_list("shared status", ["id", "description"], False)
+        shared_status = get_dict("shared status", ["id", "description"], False)
         shared_duration_in_hours = get_input("shared duration in hours", False)
         shared_link = get_input("shared link", False)
         owner_id = get_input("owner id", False)
         expiration_date = get_input("expiration date", False)
-        nomad_users = get_list("nomad user", ["id", "description"], False)
+        asset_id = get_input("asset id", False)
+        shared_users = get_list("shared user", ["id", "description"], False)
 
         response = nomad_sdk.update_share(
             share_id,
@@ -104,7 +107,8 @@ def update_share():
             shared_link,
             owner_id,
             expiration_date,
-            #nomad_users
+            asset_id,
+            shared_users
         )
         print(json.dumps(response, indent=4))
     except Exception as e:
@@ -122,8 +126,8 @@ def share_notification():
     try:
         share_id = get_input("share id", True)
         nomad_users = get_list("nomad user", ["id"], False)
-        external_users = get_list("external user", ["id"], False)
-        #nomad_sdk.share_notification(share_id, nomad_users, external_users=external_users)
+        external_users = get_list("external user email", required=False)
+        nomad_sdk.share_notification(share_id, nomad_users, external_users)
         print("Share notification sent successfully.")
     except Exception as e:
         raise e

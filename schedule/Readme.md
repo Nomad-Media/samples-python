@@ -22,7 +22,7 @@ To create an intelligent playlist, enter 1 when prompted. Then enter the informa
 
 ## Create Intelligent Schedule
 
-To create an intelligent schedule, enter 2 when prompted. Then enter the default video asset id and name, the name, the thumbnail asset id and name if you want to add a thumbnail asset, and the id of the timezone for the schedule.
+To create an intelligent schedule, enter 2 when prompted. Then enter the default video asset id and name, the name, the thumbnail asset id and name if you want to add a thumbnail asset, and optionally the id of the timezone, the route name, whether or not to loop the schedule, and any custom properties for the schedule.
 
 ![](images/create-intelligent-schedule.png)
 
@@ -32,7 +32,7 @@ To create an intelligent schedule, enter 2 when prompted. Then enter the default
 
 ## Create Playlist
 
-To create a playlist, enter 3 when prompted. Then enter the name of the playlist, the id of the thumbnail asset if you want to add it, whether or not to loop the playlist, and the id of the default video asset.
+To create a playlist, enter 3 when prompted. Then enter the name of the playlist, the id of the thumbnail asset if you want to add it, whether or not to loop the playlist, the id of the default video asset if the playlist does not loop, and optionally the route name, the id of the timezone, and any custom properties.
 
 ![](images/create-playlist.png)
 
@@ -202,7 +202,7 @@ To move a schedule item, enter 19 when prompted. Then enter the id of the item y
 
 ## Publish Intelligent Schedule
 
-To publish an intelligent schedule, enter 20 when prompted. Then enter the id of the intelligent schedule you want to publish and the number of days you want the intelligent schedule to be locked for.
+To publish an intelligent schedule, enter 20 when prompted. Then enter the id of the intelligent schedule you want to publish, the number of days you want the intelligent schedule to be locked for, and whether or not to publish in the background.
 
 ![](images/publish-intelligent-schedule.png)   
 
@@ -212,7 +212,7 @@ To publish an intelligent schedule, enter 20 when prompted. Then enter the id of
 
 ## Start Schedule
 
-To start a schedule, enter 21 when prompted. Then enter the id of the schedule you want to start and whether or not to skip cleanup on failure.
+To start a schedule, enter 21 when prompted. Then enter the id of the schedule you want to start, whether or not to skip cleanup on failure, and whether or not to start the schedule in the background.
 
 ![](images/start-schedule.png)
 
@@ -222,7 +222,7 @@ To start a schedule, enter 21 when prompted. Then enter the id of the schedule y
 
 ## Stop Schedule
 
-To stop a schedule, enter 22 when prompted. Then enter the id of the schedule you want to stop and whether or not to force the stop.
+To stop a schedule, enter 22 when prompted. Then enter the id of the schedule you want to stop, whether or not to force the stop, and whether or not to stop the schedule in the background.
 
 ![](images/stop-schedule.png)
 
@@ -252,7 +252,7 @@ To update an intelligent schedule, enter 24 when prompted. Then enter the id of 
 
 ## Update Playlist
 
-To update a playlist, enter 25 when prompted. Then enter the id of the playlist you want to update and the information to update.
+To update a playlist, enter 25 when prompted. Then enter the id of the playlist you want to update and the information to update, including the route name, the id of the timezone, and any custom properties.
 
 ![](images/update-playlist.png)
 

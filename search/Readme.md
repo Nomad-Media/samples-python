@@ -12,10 +12,14 @@ To learn how to download and setup the nomad sdk pip, go to [Nomad SDK PIP](http
 
 ## Search
 
-To search, enter the information in the parameters you want to use to search.
+To search, enter 1 when prompted. Then enter the information in the parameters you want to use to search.
 
 ![](images/search.png)
 
 > 📘 Note
 > 
 > For more information about the API calls used go to [Search](https://developer.nomad-cms.com/docs/search-api)
+
+## Analyze Mapping Conflicts
+
+To analyze the content definitions for identifier field mapping conflicts, enter 2 when prompted. Then, optionally, enter the maximum number of records to scan per content definition.

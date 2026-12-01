@@ -12,7 +12,7 @@ To learn how to download and setup the nomad sdk pip, go to [Nomad SDK PIP](http
 
 ## Register
 
-Go to account_registration.py and run the code. It should ask you for your first and last name, email, and password.
+Go to account_registration.py and run the code. It should ask you for your first and last name, email, and password. Optionally, enter the properties of the account as JSON.
 
 ![](images/register.png)
 

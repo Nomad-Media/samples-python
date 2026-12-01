@@ -28,11 +28,11 @@ def create_job():
         bucketName = get_input("bucket name", True)
         objectKey = get_input("object key", True)
         notificationCallbackUrl = get_input("notification callback url", True)
-        externalId = get_input("external id", True)
+        externalId = get_input("external id", False)
         replaceExistingJob = get_bool("replace existing job")
         assetUrl = get_input("asset url", False)
-        requestedTasks = get_list("requested task", ["task"], False)
-        requestedTranscodeProfiles = get_list("requested transcode profile", ["profile"], False)
+        requestedTasks = [item["task"] for item in get_list("requested task", ["task"], False)] or None
+        requestedTranscodeProfiles = [item["profile"] for item in get_list("requested transcode profile", ["profile"], False)] or None
 
         created_job = nomad_sdk.create_job(
             bucketName,
@@ -40,9 +40,9 @@ def create_job():
             notificationCallbackUrl,
             externalId,
             replaceExistingJob,
-            assetUrl=assetUrl,
-            requestedTasks=requestedTasks,
-            requestedTranscodeProfiles=requestedTranscodeProfiles
+            asset_url=assetUrl,
+            requested_tasks=requestedTasks,
+            requested_transcode_profiles=requestedTranscodeProfiles
         )
         
         print(json.dumps(created_job, indent=4))
@@ -58,7 +58,7 @@ def create_job_id():
         nomad_sdk.create_job_id(
            asset_id,
            job_results_url,
-           externalId=externalId
+           external_id=externalId
         )
         
         print("Job created successfully")

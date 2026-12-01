@@ -44,7 +44,8 @@ def build_media():
         COLLECTIONS = get_list("collection", ["id", "description"], False)
         RELATED_CONTENTS = get_list("related content", ["id", "description"], False)
         VIDEO_BITRATE = get_input("video bitrate", False)
-        AUDIO_TRACKS = get_list("audio track", ["id", "description"], False)
+        VIDEO_BITRATE = int(VIDEO_BITRATE) if VIDEO_BITRATE else None
+        AUDIO_TRACKS = get_list("audio track", ["id"], False)
 
         nomad_sdk.build_media(SOURCES, TITLE, TAGS, COLLECTIONS, RELATED_CONTENTS, 
                               DESTINATION_FOLDER_ID, VIDEO_BITRATE, AUDIO_TRACKS)
@@ -63,12 +64,15 @@ def clip_asset():
         COLLECTIONS = get_list("collection", ["id", "description"], False)
         RELATED_CONTENTS = get_list("related content", ["id", "description"], False)
         VIDEO_BITRATE = get_input("video bitrate", False)
-        AUDIO_TRACKS = get_list("audio tracks", ["id", "description"], False)
+        VIDEO_BITRATE = int(VIDEO_BITRATE) if VIDEO_BITRATE else None
+        AUDIO_TRACKS = get_list("audio track", ["id"], False)
+        USE_HLS_SEGMENT_BASED_CLIPPING = get_bool("use hls segment based clipping")
 
 
         RESPONSE = nomad_sdk.clip_asset(ASSET_ID, START_TIME, END_TIME, TITLE, 
                                         OUTPUT_FOLDER_ID, TAGS, COLLECTIONS, 
-                                        RELATED_CONTENTS, VIDEO_BITRATE, AUDIO_TRACKS)
+                                        RELATED_CONTENTS, VIDEO_BITRATE, AUDIO_TRACKS,
+                                        USE_HLS_SEGMENT_BASED_CLIPPING)
 
         print(json.dumps(RESPONSE, indent=4))
 
@@ -98,16 +102,15 @@ def create_annotation():
         ASSET_ID = get_input("asset id", True)
         START_TIME_CODE = get_input("start time code", True)
         END_TIME_CODE = get_input("end time code", False)
-        FIRST_KEYWORD = get_input("first keyword", True)
-        SECOND_KEYWORD = get_input("second keyword", True)
-        DESCRIPTION = get_input("description", True)
-        COUNTRY = get_dict("country", ["id", "description"], True)
+        TITLE = get_input("title", False)
+        SUMMARY = get_input("summary", False)
+        DESCRIPTION = get_input("description", False)
         CONTENT_ID = get_input("content id", False)
         IMAGE_URL = get_input("image url", False)
 
         RESPONSE = nomad_sdk.create_annotation(ASSET_ID, START_TIME_CODE, END_TIME_CODE,
-                                                  FIRST_KEYWORD, SECOND_KEYWORD, DESCRIPTION,
-                                                  COUNTRY, CONTENT_ID, IMAGE_URL)
+                                                  TITLE, SUMMARY, DESCRIPTION,
+                                                  CONTENT_ID, IMAGE_URL)
         
         print(json.dumps(RESPONSE, indent=4))
 
@@ -387,8 +390,10 @@ def local_restore_asset():
     try:
         ASSET_ID = get_input("asset id", True)
         PROFILE = get_input("profile", False)
+        SOURCE_ASSET_IDS = get_input("source asset ids", False)
+        SOURCE_ASSET_IDS = SOURCE_ASSET_IDS.split(",") if SOURCE_ASSET_IDS else None
 
-        RESPONSE = nomad_sdk.local_restore_asset(ASSET_ID, PROFILE)
+        RESPONSE = nomad_sdk.local_restore_asset(ASSET_ID, PROFILE, SOURCE_ASSET_IDS)
 
         print(json.dumps(RESPONSE, indent=4))
 
@@ -399,12 +404,13 @@ def move_asset():
     try:
         ASSET_ID = get_input("asset id", True)
         DESTINATION_FOLDER_ID = get_input("destination folder id", True)
+        NAME = get_input("name", False)
         BATCH_ACTION = get_dict("batch action", ["id", "description"], False)
         CONTENT_DEFINITION_ID = get_input("content definition id", False)
         SCHEMA_NAME = get_input("schema name", False)
         RESOLVER_EXCEMPT = get_bool("resolver exempt")
 
-        RESPONSE = nomad_sdk.move_asset(ASSET_ID, DESTINATION_FOLDER_ID,
+        RESPONSE = nomad_sdk.move_asset(ASSET_ID, DESTINATION_FOLDER_ID, NAME,
                                         BATCH_ACTION, CONTENT_DEFINITION_ID, 
                                         SCHEMA_NAME, RESOLVER_EXCEMPT)
         
@@ -419,11 +425,12 @@ def records_asset_tracking_beacon():
         TRACKING_EVENT = get_input("tracking event (Progress, FirstQuartile, Midpoint, "\
                                    "ThirdQuartile, Complete, Hide, LiveStream)", True)
         LIVE_CHANNEL_ID = get_input("live channel id", True)
-        CONTENT_ID = get_input("content id", True)
-        SECOND = get_input("second", True)
+        CONTENT_ID = get_input("content id", False)
+        SECOND = int(get_input("second", True))
+        PROFILE_ID = get_input("profile id", False)
 
         nomad_sdk.records_asset_tracking_beacon(ASSET_ID, TRACKING_EVENT, LIVE_CHANNEL_ID, 
-                                                CONTENT_ID, SECOND)
+                                                CONTENT_ID, SECOND, PROFILE_ID)
         
     except Exception as e:
         print(e)
@@ -436,9 +443,12 @@ def register_asset():
         BUCKET_NAME = get_input("bucket name", True)
         OBJECT_KEY = get_input("object key", True)
         E_TAG = get_input("e tag", False)
-        TAGS = get_list("tag", ["id", "description"], False)
-        COLLECTIONS = get_list("collection", ["id", "description"], False)
-        RELATED_CONTENTS = get_list("related content", ["id", "description"], False)
+        TAG_IDS = get_input("tag ids", False)
+        TAG_IDS = TAG_IDS.split(",") if TAG_IDS else None
+        COLLECTION_IDS = get_input("collection ids", False)
+        COLLECTION_IDS = COLLECTION_IDS.split(",") if COLLECTION_IDS else None
+        RELATED_CONTENT_IDS = get_input("related content ids", False)
+        RELATED_CONTENT_IDS = RELATED_CONTENT_IDS.split(",") if RELATED_CONTENT_IDS else None
         SEQUENCER = get_input("sequencer", False)
         ASSET_STATUS = get_input("asset status (Available, Renaming, Copying, Restoring, "\
                                  "Registering, Uploading, Archiving, Archived, "\
@@ -447,23 +457,35 @@ def register_asset():
                                  "Clipping, Placeholder)", False)
         STORAGE_CLASS = get_input("storage class (Standard, ReducedRedundancy, "\
                                   "Glacier, StandardInfrequentAccess, OneZoneInfrequentAccess, "\
-                                  "IntelligentTiering, DeepArchive, GlacierInstanctRetrival, Outposts)", 
+                                  "IntelligentTiering, DeepArchive, GlacierInstantRetrieval, Outposts)", 
                                   False)
         ASSET_TYPE = get_input("asset type (Folder, File, Bucket)", False)
         CONTENT_LENGTH = get_input("content length", False)
+        CONTENT_LENGTH = int(CONTENT_LENGTH) if CONTENT_LENGTH else None
         STORAGE_EVENT_NAME = get_input("storage event name", False)
         CREATED_DATE = get_input("created date", False)
         STORAGE_SOURCE_IP_ADDRESS = get_input("storage source ip address", False)
         START_MEDIA_PROCESSOR = get_bool("start media processor")
         DELETE_MISSING_ASSET = get_bool("delete missing asset")
+        CUSTOM_ATTRIBUTES = None
+
+        if input("Do you want to add custom attributes (y/n): ") == "y":
+            CUSTOM_ATTRIBUTES = {}
+            while True:
+                KEY = input("Enter a key: ")
+                VALUE = input("Enter a value: ")
+                CUSTOM_ATTRIBUTES[KEY] = VALUE
+
+                if input("Do you want to add another custom attribute (y/n): ") == "n":
+                    break
 
         RESPONSE = nomad_sdk.register_asset(ASSET_ID, PARENT_ID, DISPLAY_OBJECT_KEY,
-                                            BUCKET_NAME, OBJECT_KEY, E_TAG, TAGS, 
-                                            COLLECTIONS, RELATED_CONTENTS, SEQUENCER, 
+                                            BUCKET_NAME, OBJECT_KEY, E_TAG, TAG_IDS, 
+                                            COLLECTION_IDS, RELATED_CONTENT_IDS, SEQUENCER, 
                                             ASSET_STATUS, STORAGE_CLASS, ASSET_TYPE, 
                                             CONTENT_LENGTH, STORAGE_EVENT_NAME, CREATED_DATE,
                                             STORAGE_SOURCE_IP_ADDRESS, START_MEDIA_PROCESSOR,
-                                            DELETE_MISSING_ASSET)
+                                            DELETE_MISSING_ASSET, CUSTOM_ATTRIBUTES)
         
         print(json.dumps(RESPONSE, indent=4))
 
@@ -498,6 +520,7 @@ def share_asset():
         NOMAD_USERS = get_list("nomad user", ["id"], False)
         EXTERNAL_USERS = get_list("external user", ["id"], False)
         SHARE_DURATION = get_input("share duration (in hours)", False)
+        SHARE_DURATION = int(SHARE_DURATION) if SHARE_DURATION else None
 
         RESPONSE = nomad_sdk.share_asset(ASSET_ID, NOMAD_USERS, EXTERNAL_USERS, SHARE_DURATION)
 
@@ -508,7 +531,7 @@ def share_asset():
 
 def start_workflow():
     try:
-        ACTION_ARGUMENTS = get_dict("action argument", ["key", "value"], True)
+        ACTION_ARGUMENTS = {item["key"]: item["value"] for item in get_list("action argument", ["key", "value"], True)}
         TARGET_IDS = get_input("target ids", True).split(",")
 
         RESPONSE = nomad_sdk.start_workflow(ACTION_ARGUMENTS, TARGET_IDS)
@@ -535,16 +558,15 @@ def update_annotation():
         ANNOTATION_ID = get_input("annotation id", True)
         START_TIME_CODE = get_input("start time code", False)
         END_TIME_CODE = get_input("end time code", False)
-        FIRST_KEYWORD = get_input("first keyword", False)
-        SECOND_KEYWORD = get_input("second keyword", False)
+        TITLE = get_input("title", False)
+        SUMMARY = get_input("summary", False)
         DESCRIPTION = get_input("description", False)
-        COUNTRY = get_dict("country", ["id", "description"], False)
         CONTENT_ID = get_input("content id", False)
         IMAGE_URL = get_input("image url", False)
 
         RESPONSE = nomad_sdk.update_annotation(ASSET_ID, ANNOTATION_ID, START_TIME_CODE, 
-                                               END_TIME_CODE, FIRST_KEYWORD, SECOND_KEYWORD, 
-                                               DESCRIPTION, COUNTRY, CONTENT_ID, IMAGE_URL)
+                                               END_TIME_CODE, TITLE, SUMMARY, 
+                                               DESCRIPTION, CONTENT_ID, IMAGE_URL)
 
         print(json.dumps(RESPONSE, indent=4))
 
@@ -570,9 +592,15 @@ def update_asset():
                 if input("Do you want to add another custom property (y/n): ") == "n":
                     break
 
+        AVAILABLE_START_DATE_SPECIFIED = get_bool("available start date specified") \
+            if input("Do you want to add available start date specified (y/n): ") == "y" else None
+        AVAILABLE_END_DATE_SPECIFIED = get_bool("available end date specified") \
+            if input("Do you want to add available end date specified (y/n): ") == "y" else None
+
         nomad_sdk.update_asset(ASSET_ID, DISPLAY_NAME, DISPLAY_DATE, 
                                AVAILABLE_START_DATE, AVAILABLE_END_DATE, 
-                               CUSTOM_PROPERTIES)
+                               CUSTOM_PROPERTIES, AVAILABLE_START_DATE_SPECIFIED,
+                               AVAILABLE_END_DATE_SPECIFIED)
 
     except Exception as e:
         print(e)
@@ -636,15 +664,45 @@ def update_asset_security():
         for su in security_users:
             print(f"{su['id']}: {su['identifiers']['email']}")
         securityUsers = get_list("security user", ["id"], False)
+        clearPublicExpirationDate = get_bool("clear public expiration date")
         
-        RESPONSE = nomad_sdk.update_asset_security(assetId, inheritSecurity, securityGroups, securityUsers)
+        RESPONSE = nomad_sdk.update_asset_security(assetId, inheritSecurity, securityGroups, securityUsers,
+                                                   clearPublicExpirationDate)
         
         print(json.dumps(RESPONSE, indent=4))
     except Exception as e:
         print(e)
         
+def auto_clip_asset():
+    try:
+        ASSET_ID = get_input("asset id", True)
+        BACKGROUND = get_bool("background")
+        CLIP_OPTIONS = None
+
+        if input("Do you want to add clip options (y/n): ") == "y":
+            CLIP_OPTIONS = {
+                "title": get_input("title", False),
+                "outputFolderId": get_input("output folder id", False),
+                "tags": get_list("tag", ["id", "description"], False) or None,
+                "collections": get_list("collection", ["id", "description"], False) or None,
+                "relatedContent": get_list("related content", ["id", "description"], False) or None,
+                "internalMasterManifestUrl": get_input("internal master manifest url", False),
+                "similarityThresholdOverride": get_input("similarity threshold override", False),
+                "fullScan": get_bool("full scan") \
+                    if input("Do you want to add full scan (y/n): ") == "y" else None,
+                "submitClipJob": get_bool("submit clip job") \
+                    if input("Do you want to add submit clip job (y/n): ") == "y" else None
+            }
+
+        RESPONSE = nomad_sdk.auto_clip_asset(ASSET_ID, BACKGROUND, CLIP_OPTIONS)
+
+        print(json.dumps(RESPONSE, indent=4))
+
+    except Exception as e:
+        print(e)
+
 def _get_content_definition_content(content_definition_id):
-    filter = [{"fieldName": "contentDefinitionId", "operator": "equals", "values": content_definition_id}]
+    filter = [{"fieldName": "contentDefinitionId", "operator": "Equals", "values": content_definition_id}]
     content_definitions = nomad_sdk.search(None, None, None, filter)
     return content_definitions["items"]
 
@@ -691,6 +749,7 @@ functions = {
     "40": update_asset_ad_break,
     "41": update_asset_language,
     "42": update_asset_security,
+    "43": auto_clip_asset,
 }
 
 if __name__ == "__main__":

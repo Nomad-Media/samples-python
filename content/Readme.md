@@ -12,7 +12,7 @@ To learn how to download and setup the nomad sdk pip, go to [Nomad SDK PIP](http
 
 ## Create Content
 
-To create content, enter create when prompted. Then enter the content definition id you want to create the content in. This will create a new blank content in your content definition.
+To create content, enter create when prompted. Then enter the content definition id you want to create the content in, and optionally, the language id and the property json. This will create a new content in your content definition, blank unless you entered properties.
 
 ![](images/create-content.png)
 
@@ -40,6 +40,14 @@ To get content enter get when prompted. Then enter the id and content definition
 > 
 > For more information about the API calls used go to [Get Content](https://developer.nomad-cms.com/docs/get-content)
 
+## Deactivate Content User Tracking
+
+To deactivate content user tracking, enter deactivate when prompted. Then enter the session id, the content id, the content definition id, and whether or not you want to deactivate content user tracking.
+
+> 📘 Note
+> 
+> For more information about the API calls used go to [Deactivate Content User Tracking](https://developer.nomad-cms.com/docs/deactivate-content-user-track)
+
 ## Get User Tracking
 
 To get user tracking, enter tracking when prompted. Then enter the id and content definition id of the content you want to get the user tracking of.
@@ -49,6 +57,14 @@ To get user tracking, enter tracking when prompted. Then enter the id and conten
 > 📘 Note
 > 
 > For more information about the API calls used go to [Get Content User Tracking](https://developer.nomad-cms.com/docs/get-content-user-track)
+
+## Get User Tracking Touch
+
+To get user tracking touches, enter tracking touch when prompted. Then enter the content id and content definition id of the content you want to get the user tracking touches of.
+
+> 📘 Note
+> 
+> For more information about the API calls used go to [Get Content User Tracking Touch](https://developer.nomad-cms.com/docs/get-content-user-track-touch)
 
 ## Delete Content
 

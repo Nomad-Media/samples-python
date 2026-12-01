@@ -62,7 +62,7 @@ To expire a share, enter 5 when prompted. Then enter the id of the share you wan
 
 ## Share Notification
 
-To send a notifaction of a share to user(s), enter 6 when prompted. Then enter the id of the share, the id(s) of the nomad user(s) and/or the id(s) of the external user(s) you want to send the notification to.
+To send a notifaction of a share to user(s), enter 6 when prompted. Then enter the id of the share, the id(s) of the nomad user(s) and/or the email(s) of the external user(s) you want to send the notification to.
 
 ![](images/share-notification.png)
 

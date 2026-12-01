@@ -8,10 +8,10 @@ import json
 EVENT_CONTENT_DEFINITION_ID = "412a30e3-73ee-4eae-b739-e1fc87601c7d"
 
 def get_input(prompt, required):
-    return input(f"Enter {prompt}: ") if required or input(f"Do you want to add {prompt} (y/n): ") == "y" else ""
+    return input(f"Enter {prompt}: ") if required or input(f"Do you want to add {prompt} (y/n): ") == "y" else None
 
 def get_dict(prompt, keys, required):
-    return {key: input(f"Enter {prompt} {key}: ") for key in keys} if required or input(f"Do you want to add {prompt} (y/n): ") == "y" else {}
+    return {key: input(f"Enter {prompt} {key}: ") for key in keys} if required or input(f"Do you want to add {prompt} (y/n): ") == "y" else None
 
 def get_list(prompt, keys, required):
     items = []
@@ -20,7 +20,7 @@ def get_list(prompt, keys, required):
             items.append({key: input(f"Enter {prompt} {key}: ") for key in keys})
             if not required or input(f"Do you want to add another {prompt} (y/n): ") == "n":
                 break
-    return items
+    return items if items else None
 
 def get_bool(prompt):
     return True if input(f"{prompt} (y/n): ") == "y" else False
@@ -33,10 +33,10 @@ def get_data(prompts):
             prompt, type, required = value
             data[key] = get_input(prompt, required)
         elif type == "dict":
-            prompt, keys, type, required = value
+            prompt, type, keys, required = value
             data[key] = get_dict(prompt, keys, required)
         elif type == "list":
-            prompt, keys, type, required = value
+            prompt, type, keys, required = value
             data[key] = get_list(prompt, keys, required)
         elif type == "bool":
             prompt, type, required = value
@@ -75,7 +75,7 @@ def create_and_update_event():
         OVERRIDE_SERIES_PROPERTIES = get_bool("override series properties")
 
         SERIES_PROPERTIES = {}
-        if OVERRIDE_SERIES_PROPERTIES or SERIES == {}:
+        if OVERRIDE_SERIES_PROPERTIES or not SERIES:
             NAME = get_input("name", True)
             while True:
                 if input("Do you want to add additional properties (y/n): ") == "n":
@@ -99,17 +99,22 @@ def create_and_update_event():
 def add_live_schedule_to_event():
     try:
         prompts = {
-            "EVENT_ID": ("event id", "input", True),
-            "SLATE_VIDEO": ("slate video", "dict", ["id", "description"], False),
-            "PREROLL_VIDEO": ("preroll video", "dict", ["id", "description"], False),
-            "POSTROLL_VIDEO": ("postroll video", "dict", ["id", "description"], False),
-            "IS_SECURE_OUTPUT": ("secure output", "bool"),
-            "ARCHIVE_FOLDER": ("archive folder", "dict", ["id", "description"], False),
-            "PRIMARY_LIVE_INPUT": ("primary live input", "dict", ["id", "description"], False),
-            "BACKUP_LIVE_INPUT": ("backup live input", "dict", ["id", "description"], False),
-            "PRIMARY_LIVE_INPUT_URL": ("primary live input url", "input", False),
-            "BACKUP_LIVE_INPUT_URL": ("backup live input url", "input", False),
-            "EXTERNAL_OUTPUT_PROFILES": ("external output profile ", "list", ["id", "description"], False)
+            "event_id": ("event id", "input", True),
+            "slate_video": ("slate video", "dict", ["id", "description"], False),
+            "preroll_video": ("preroll video", "dict", ["id", "description"], False),
+            "postroll_video": ("postroll video", "dict", ["id", "description"], False),
+            "is_secure_output": ("secure output", "bool", False),
+            "archive_folder": ("archive folder", "dict", ["id", "description"], False),
+            "primary_live_input": ("primary live input", "dict", ["id", "description"], False),
+            "backup_live_input": ("backup live input", "dict", ["id", "description"], False),
+            "primary_livestream_input_url": ("primary live input url", "input", False),
+            "backup_livestream_input_url": ("backup live input url", "input", False),
+            "external_output_profiles": ("external output profile ", "list", ["id", "description"], False),
+            "status": ("status", "dict", ["id", "description"], False),
+            "status_message": ("status message", "input", False),
+            "live_channel": ("live channel", "dict", ["id", "description"], False),
+            "override_settings": ("override settings", "bool", False),
+            "output_profile_group": ("output profile group", "dict", ["id", "description"], False)
         }
 
         data = get_data(prompts)
@@ -122,15 +127,17 @@ def add_live_schedule_to_event():
 def extend_live_schedule():
     try:
         prompts = {
-            "EVENT_ID": ("event id", "input", True),
-            "RECURRING_DAYS": ("the days you want the event to recur on (separate by comma)", "input", True),
-            "RECURRING_WEEKS": ("the number of weeks you want the event to recur on", "input", True),
-            "END_DATE": ("the end date of the event (YYYY-MM-DD)", "input", False),
+            "event_id": ("event id", "input", True),
+            "recurring_days": ("the days you want the event to recur on (separate by comma)", "input", True),
+            "recurring_weeks": ("the number of weeks you want the event to recur on", "input", True),
+            "end_date": ("the end date of the event (YYYY-MM-DD)", "input", False),
         }
 
         data = get_data(prompts)
 
-        data["RECURRING_DAYS"] = [day for day in get_days() if day["title"] in data["RECURRING_DAYS"]]
+        DAY_NAMES = [day.strip() for day in data["recurring_days"].split(",")]
+        data["recurring_days"] = [{"id": day["id"], "description": day["title"]} for day in get_days() if day["title"] in DAY_NAMES]
+        data["recurring_weeks"] = int(data["recurring_weeks"])
 
         INFO = nomad_sdk.extend_live_schedule(**data)
         print(json.dumps(INFO, indent=4))
@@ -140,7 +147,7 @@ def extend_live_schedule():
 def get_live_schedule():
     try:
         prompts = {
-            "EVENT_ID": ("event id", "input", True),
+            "event_id": ("event id", "input", True),
         }
 
         data = {}
@@ -157,7 +164,7 @@ def get_live_schedule():
 def start_live_schedule():
     try:
         prompts = {
-            "EVENT_ID": ("event id", "input", True),
+            "event_id": ("event id", "input", True),
         }
 
         data = {}
@@ -173,7 +180,7 @@ def start_live_schedule():
 def stop_live_schedule():
     try:
         prompts = {
-            "EVENT_ID": ("event id", "input", True),
+            "event_id": ("event id", "input", True),
         }
 
         data = {}
@@ -186,11 +193,10 @@ def stop_live_schedule():
     except:
         raise Exception()
     
-def delete_live_schedule():
+def delete_event():
     try:
         prompts = {
-            "CONTENT_ID": ("event id", "input", True),
-            "CONTENT_DEFINITION_ID": EVENT_CONTENT_DEFINITION_ID
+            "content_id": ("event id", "input", True),
         }
 
         data = {}
@@ -198,7 +204,9 @@ def delete_live_schedule():
             prompt, type, required = value
             data[key] = get_input(prompt, required)
 
-        INFO = nomad_sdk.delete_content(**data)
+        data["content_definition_id"] = EVENT_CONTENT_DEFINITION_ID
+
+        INFO = nomad_sdk.delete_event(**data)
         print(json.dumps(INFO, indent=4))
     except:
         raise Exception()
@@ -210,7 +218,7 @@ functions = {
     "4": get_live_schedule,
     "5": start_live_schedule,
     "6": stop_live_schedule,
-    "7": delete_live_schedule,
+    "7": delete_event,
 }
 
 if __name__ == "__main__":

@@ -92,7 +92,7 @@ To stop sharing a content group with another user, enter stop sharing into the t
 
 ## Get Portal Groups
 
-To get the portal groups, enter get portal into the terminal. Then enter the name(s) of the portal groups you want to get. The portal groups are SavedSearches, ContentGroups and SharedContentGroups. You can only see portal groups that you own or that have been shared with you.
+To get the portal groups, enter get portal into the terminal. Then enter the name(s) of the portal groups you want to get. The portal groups are savedSearches, contentGroups and sharedContentGroups. You can only see portal groups that you own or that have been shared with you.
 
 ![](images/get-portal-groups.png)
 

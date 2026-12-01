@@ -26,7 +26,7 @@ def get_content_groups_main():
 
 def create_content_groups_main():
     try:
-        CONTENT_GROUP_NAME = input("Input a content group name (press enter to skip): ")
+        CONTENT_GROUP_NAME = input("Input a content group name (press enter to skip): ") or None
 
         print("Creating a new content group") 
         INFO = nomad_sdk.create_content_group(CONTENT_GROUP_NAME)
@@ -80,7 +80,7 @@ def share_content_with_user_main():
                 break 
 
         print("Sharing content with user")
-        INFO = nomad_sdk.share_content_group_with_user(CONTENT_GROUP_ID, USER_ID_ARR)
+        INFO = nomad_sdk.share_content_group_with_users(CONTENT_GROUP_ID, USER_ID_ARR)
         print(json.dumps(INFO, indent=4))
     except:
         raise Exception()
@@ -98,7 +98,7 @@ def stop_sharing_content_with_user_main():
                 break 
 
         print("Sharing content with user")
-        INFO = nomad_sdk.stop_sharing_content_group_with_user(CONTENT_GROUP_ID, USER_ID_ARR)
+        INFO = nomad_sdk.stop_sharing_content_group_with_users(CONTENT_GROUP_ID, USER_ID_ARR)
         print(json.dumps(INFO, indent=4))
     except:
         raise Exception()
@@ -106,7 +106,7 @@ def stop_sharing_content_with_user_main():
 
 def get_portal_groups_main():
     try:
-        RETURNED_GROUP_NAMES = input("Enter the group names you want returned (separated by comma): ").split(",")
+        RETURNED_GROUP_NAMES = [name.strip() for name in input("Enter the group names you want returned (contentGroups, sharedContentGroups, savedSearches; separated by comma): ").split(",")]
 
         print("Getting portal groups")
         INFO = nomad_sdk.get_portal_groups(RETURNED_GROUP_NAMES)

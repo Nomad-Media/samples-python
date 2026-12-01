@@ -82,7 +82,7 @@ To get all dynamic contents, enter 7 when prompted.
 
 ## Get Media Group
 
-To get a media group, enter 8 when prompted. Then enter the id of the media group you want to get.
+To get a media group, enter 8 when prompted. Then enter the id of the media group you want to get and optionally, the ids of the items you want to filter the group by and the language id.
 
 ![](images/get-media-group.png)
 
@@ -112,7 +112,7 @@ To get your content, enter 10 when prompted.
 
 ## Get My Group
 
-To get your group, enter 11 when prompted. Then enter the id of the group you want to get.
+To get your group, enter 11 when prompted. Then enter the id of the group you want to get and optionally, the ids of the items you want to filter the group by.
 
 ![](images/get-my-group.png)
 

@@ -8,12 +8,12 @@ import json
 def check_channel_names(name):
     CHANNELS = nomad_sdk.get_live_channels()
 
-    return next((True for channel in CHANNELS if channel["name"] == name))
+    return not any(channel["name"] == name for channel in CHANNELS or [])
 
 def check_input_names(name):
     INPUTS = nomad_sdk.get_live_inputs()
 
-    return next((True for input in INPUTS if input["name"] == name))
+    return not any(input["name"] == name for input in INPUTS or [])
 
 def get_channels_main():
     try:
@@ -76,7 +76,7 @@ def create_live_channel_main():
 
             print(f"Channel Name {NAME} is already taken")
 
-        THUMBNAIL_IMAGE = input("Enter the thumbnail image URL: ") if input("Do you want to add a thumbnail image (y/n)?: ") == "y" else None
+        THUMBNAIL_IMAGE = input("Enter the thumbnail image id: ") if input("Do you want to add a thumbnail image (y/n)?: ") == "y" else None
         FOLDER_ID = input("Enter the id of the folder you want to archive to: ") if input("Do you want to archive to a folder (y/n)?: ") == "y" else None
 
         ENABLE_HIGH_AVAILABLIITY = input("Do you want to enable high availability (y/n)?: ") == "y"
@@ -91,14 +91,16 @@ def create_live_channel_main():
         else:
             URL = None
 
-        SECURITY_GROUPS = input("Enter the security groups of the channel (separated by comma): ").split(",") if input("Do you want to add security groups (y/n)?: ") == "y" else None
+        SECURITY_GROUPS = [SECURITY_GROUP.strip() for SECURITY_GROUP in input("Enter the security groups of the channel (Content Manager, Everyone, Guest) (separated by comma): ").split(",")] if input("Do you want to add security groups (y/n)?: ") == "y" else None
+        EXTERNAL_OUTPUT_PROFILE_IDS = input("Enter the external output profile ids of the channel (separated by comma): ").split(",") if input("Do you want to add external output profiles (y/n)?: ") == "y" else None
+        EXTERNAL_OUTPUT_PROFILES = [{"id": PROFILE_ID.strip()} for PROFILE_ID in EXTERNAL_OUTPUT_PROFILE_IDS] if EXTERNAL_OUTPUT_PROFILE_IDS else None
 
         print(f"Creating Live Channel [{NAME}]...")
 
         CHANNEL_RESPONSE = nomad_sdk.create_live_channel(NAME, THUMBNAIL_IMAGE, FOLDER_ID, 
                                                ENABLE_HIGH_AVAILABLIITY, ENABLE_LIVE_CLIPPING,
                                                IS_SECURE_OUTPUT, OUTPUT_SCREENSHOTS, TYPE, URL,
-                                               SECURITY_GROUPS)
+                                               SECURITY_GROUPS, EXTERNAL_OUTPUT_PROFILES)
         
         if CHANNEL_RESPONSE == None or not "id" in CHANNEL_RESPONSE:
             print("Creating Channel failed")
@@ -112,20 +114,21 @@ def create_live_channel_main():
 def clip_live_channel_main():
     try:
         CHANNEL_ID = input("Enter the channel id of the channel you want to clip: ")
-        START_TIME = input("Enter the start time of the clip (hh:mm:ss): ") if input("Do you want to set a start time (y/n)?: ") == "y" else None
+        START_TIME = input("Enter the start time code of the clip (hh:mm:ss;ff): ")
         END_TIME = input("Enter the end time of the clip (hh:mm:ss): ") if input("Do you want to set a end time (y/n)?: ") == "y" else None
         NAME = input("Enter the name of the clip: ") if input("Do you want to set a name (y/n)?: ") == "y" else None
         OUTPUT_FOLDER_ID = input("Enter the id of the folder you want to archive to: ")
-        TAGS_IDS = input("Enter the tags ids of the tags (separated by comma): ").split(",") if input("Do you want to add tags (y/n)?: ") == "y" else None
-        COLLECTION_IDS = input("Enter the collection ids of the collections (separated by comma): ").split(",") if input("Do you want to add collections (y/n)?: ") == "y" else None
-        RELATED_CONTENT_IDS = input("Enter the related content ids of the related content (separated by comma): ").split(",") if input("Do you want to add related content (y/n)?: ") == "y" else None
-        VIDEO_BITRATE = input("Enter the video bitrate of the clip: ") if input("Do you want to set a video bitrate (y/n)?: ") == "y" else None
-        AUDIO_TRACKS = input("Enter the audio tracks of the clip (separated by comma): ").split(",") if input("Do you want to set audio tracks (y/n)?: ") == "y" else None
+        TAGS_IDS = [{"id": TAG_ID.strip()} for TAG_ID in input("Enter the tags ids of the tags (separated by comma): ").split(",")] if input("Do you want to add tags (y/n)?: ") == "y" else None
+        COLLECTION_IDS = [{"id": COLLECTION_ID.strip()} for COLLECTION_ID in input("Enter the collection ids of the collections (separated by comma): ").split(",")] if input("Do you want to add collections (y/n)?: ") == "y" else None
+        RELATED_CONTENT_IDS = [{"id": RELATED_CONTENT_ID.strip()} for RELATED_CONTENT_ID in input("Enter the related content ids of the related content (separated by comma): ").split(",")] if input("Do you want to add related content (y/n)?: ") == "y" else None
+        VIDEO_BITRATE = int(input("Enter the video bitrate of the clip: ")) if input("Do you want to set a video bitrate (y/n)?: ") == "y" else None
+        AUDIO_TRACKS = [{"id": AUDIO_TRACK_ID.strip()} for AUDIO_TRACK_ID in input("Enter the audio track ids of the clip (separated by comma): ").split(",")] if input("Do you want to set audio tracks (y/n)?: ") == "y" else None
+        USE_HLS_SEGMENT_BASED_CLIPPING = input("Do you want to use HLS segment based clipping (y/n)?: ") == "y"
 
         CLIP_RESPONSE = nomad_sdk.clip_live_channel(CHANNEL_ID, START_TIME, END_TIME, NAME, 
                                                     OUTPUT_FOLDER_ID, TAGS_IDS, COLLECTION_IDS,
                                                     RELATED_CONTENT_IDS, VIDEO_BITRATE, 
-                                                    AUDIO_TRACKS)
+                                                    AUDIO_TRACKS, USE_HLS_SEGMENT_BASED_CLIPPING)
 
         print(json.dumps(CLIP_RESPONSE, indent=4))
 
@@ -154,6 +157,35 @@ def start_output_tracking_main():
     except:
         raise Exception("Starting output tracking failed")
 
+def record_live_channel_from_hls_artifacts_main():
+    try:
+        CHANNEL_ID = input("Enter the channel id of the channel you want to record: ")
+        RECORDING_BASE_FILE_NAME = input("Enter the base file name of the recording (without extension): ")
+        FOLDER_ID = input("Enter the id of the folder you want to save the recording to: ")
+        RECORDING_START_DATE_TIME = input("Enter the start date time of the recording in UTC (YYYY-MM-DDTHH:MM:SSZ): ")
+        RECORDING_DURATION_SECONDS = float(input("Enter the duration of the recording in seconds: "))
+        RUN_IN_BACKGROUND = input("Do you want to run the recording in the background (y/n)?: ") == "y"
+
+        RECORDING_RESPONSE = nomad_sdk.record_live_channel_from_hls_artifacts(CHANNEL_ID, RECORDING_BASE_FILE_NAME,
+                                                                              FOLDER_ID, RECORDING_START_DATE_TIME,
+                                                                              RECORDING_DURATION_SECONDS, RUN_IN_BACKGROUND)
+
+        print(json.dumps(RECORDING_RESPONSE, indent=4))
+
+    except:
+        raise Exception("Recording live channel from HLS artifacts failed")
+
+def get_live_channel_participant_token_main():
+    try:
+        CHANNEL_ID = input("Enter the channel id of the channel you want to get a participant token for: ")
+
+        PARTICIPANT_TOKEN_RESPONSE = nomad_sdk.get_live_channel_participant_token(CHANNEL_ID)
+
+        print(json.dumps(PARTICIPANT_TOKEN_RESPONSE, indent=4))
+
+    except:
+        raise Exception("Getting live channel participant token failed")
+
 def update_live_channel_main():
     try:
         ID = input("Enter the channel id of the channel you want to update: ")
@@ -168,7 +200,7 @@ def update_live_channel_main():
 
             print(f"Channel Name {NAME} is already taken")
 
-        THUMBNAIL_IMAGE = input("Enter the thumbnail image URL: ")
+        THUMBNAIL_IMAGE = input("Enter the thumbnail image id: ")
         FOLDER_ID = input("Enter the id of the folder you want to archive to: ")
 
         ENABLE_HIGH_AVAILABLIITY = input("Do you want to enable high availability (y/n)?: ") == "y"
@@ -183,14 +215,16 @@ def update_live_channel_main():
         else:
             URL = None
 
-        SECURITY_GROUPS = input("Enter the security groups of the channel (separated by comma): ").split(",") if input("Do you want to add security groups (y/n)?: ") == "y" else None
+        SECURITY_GROUPS = [SECURITY_GROUP.strip() for SECURITY_GROUP in input("Enter the security groups of the channel (Content Manager, Everyone, Guest) (separated by comma): ").split(",")] if input("Do you want to add security groups (y/n)?: ") == "y" else None
+        EXTERNAL_OUTPUT_PROFILE_IDS = input("Enter the external output profile ids of the channel (separated by comma): ").split(",") if input("Do you want to add external output profiles (y/n)?: ") == "y" else None
+        EXTERNAL_OUTPUT_PROFILES = [{"id": PROFILE_ID.strip()} for PROFILE_ID in EXTERNAL_OUTPUT_PROFILE_IDS] if EXTERNAL_OUTPUT_PROFILE_IDS else None
 
         print(f"Updating Live Channel [{NAME}]...")
 
         CHANNEL_RESPONSE = nomad_sdk.update_live_channel(ID, NAME, THUMBNAIL_IMAGE, FOLDER_ID, 
                                                ENABLE_HIGH_AVAILABLIITY, ENABLE_LIVE_CLIPPING,
                                                IS_SECURE_OUTPUT, OUTPUT_SCREENSHOTS, TYPE, URL,
-                                               SECURITY_GROUPS)
+                                               SECURITY_GROUPS, EXTERNAL_OUTPUT_PROFILES)
 
         if CHANNEL_RESPONSE == None or not "id" in CHANNEL_RESPONSE:
             print("Updating Channel failed")
@@ -287,7 +321,7 @@ def create_live_input_main():
         while True:
             TYPE = input("Enter the type of input you want to create (RTMP_PULL, RTMP_PUSH, RTP_PUSH, UDP_PUSH, URL_PULL): ")
 
-            if TYPE == "RTMP_PULL" or TYPE == "RPT_PULL" or TYPE == "URL_PULL":
+            if TYPE == "RTMP_PULL" or TYPE == "RTP_PUSH" or TYPE == "URL_PULL":
                 print("Must start with http or rtmp")
                 SOURCE = input("Enter Source: ")
                 break
@@ -303,11 +337,11 @@ def create_live_input_main():
 
         IS_STANDARD = input("Do you want to enable standard mode (y/n)?: ") == "y"
         VIDEO_ASSET_ID = input("Enter the asset id of the video asset you want to add to the input: ") if input("Do you want to add a video asset (y/n)?: ") == "y" else None
-        DESTINATIONS = input("Enter the destinations of the input (separated by comma): ").split(",") if input("Do you want to add destinations (y/n)?: ") == "y" else None
-        SOURCES = input("Enter the sources of the input (separated by comma): ").split(",") if input("Do you want to add sources (y/n)?: ") == "y" else None
+        DESTINATIONS = json.loads(input("Enter the destinations of the input as a JSON array of {ip, port, url} objects: ")) if input("Do you want to add destinations (y/n)?: ") == "y" else None
+        SOURCES = json.loads(input("Enter the sources of the input as a JSON array of {ip, port, url} objects: ")) if input("Do you want to add sources (y/n)?: ") == "y" else None
 
 
-        INPUT_RESPONSE = nomad_sdk.create_live_input(NAME, TYPE, SOURCE, IS_STANDARD, VIDEO_ASSET_ID,
+        INPUT_RESPONSE = nomad_sdk.create_live_input(NAME, SOURCE, TYPE, IS_STANDARD, VIDEO_ASSET_ID,
                                                      DESTINATIONS, SOURCES)
 
         if INPUT_RESPONSE == None or not "id" in INPUT_RESPONSE:
@@ -354,10 +388,10 @@ def update_live_input_main():
 
         IS_STANDARD = input("Do you want to enable standard mode (y/n)?: ") == "y"
         VIDEO_ASSET_ID = input("Enter the asset id of the video asset you want to add to the input: ") if input("Do you want to add a video asset (y/n)?: ") == "y" else None
-        DESTINATIONS = input("Enter the destinations of the input (separated by comma): ").split(",") if input("Do you want to add destinations (y/n)?: ") == "y" else None
-        SOURCES = input("Enter the sources of the input (separated by comma): ").split(",") if input("Do you want to add sources (y/n)?: ") == "y" else None
+        DESTINATIONS = json.loads(input("Enter the destinations of the input as a JSON array of {ip, port, url} objects: ")) if input("Do you want to add destinations (y/n)?: ") == "y" else None
+        SOURCES = json.loads(input("Enter the sources of the input as a JSON array of {ip, port, url} objects: ")) if input("Do you want to add sources (y/n)?: ") == "y" else None
 
-        INPUT_RESPONSE = nomad_sdk.update_live_input(ID, NAME, TYPE, SOURCE, IS_STANDARD, VIDEO_ASSET_ID,
+        INPUT_RESPONSE = nomad_sdk.update_live_input(ID, NAME, SOURCE, TYPE, IS_STANDARD, VIDEO_ASSET_ID,
                                                      DESTINATIONS, SOURCES)
 
         if INPUT_RESPONSE == None or not "id" in INPUT_RESPONSE:
@@ -377,7 +411,7 @@ def add_live_input_to_live_channel():
             "description": input("Enter the name of the input you want to add to the channel: ")
         }
 
-        BACKUP_LIVE_INPUT = {}
+        BACKUP_LIVE_INPUT = None
         if input("Do you want to add a backup input (y/n)?: ") == "y":
             BACKUP_INPUT_ID = input("Enter the input id of the backup input you want to add to the channel: ")
             BACKUP_INPUT_NAME = input("Enter the name of the backup input you want to add to the channel: ")
@@ -385,7 +419,7 @@ def add_live_input_to_live_channel():
 
 
         if input("Do you want to have a fixed on air time (y/n)?: ") == "y":
-            ON_AIR_TIME = input("Enter the on air time of the input you want to add to the channel (hh:mm:ss): ")
+            ON_AIR_TIME = input("Enter the on air time of the input you want to add to the channel in UTC (YYYY-MM-DDTHH:MM:SSZ): ")
         else:
             ON_AIR_TIME = None
 
@@ -425,7 +459,7 @@ def update_live_input_schedule_event():
         BACKUP_LIVE_INPUT = {"id": BACKUP_LIVE_INPUT_ID} if BACKUP_LIVE_INPUT_ID else None
 
         if input("Do you want to have a fixed on air time (y/n)?: ") == "y":
-            ON_AIR_TIME = input("Enter the on air time of the input you want to update from the channel (hh:mm:ss): ")
+            ON_AIR_TIME = input("Enter the on air time of the input you want to update from the channel in UTC (YYYY-MM-DDTHH:MM:SSZ): ")
         else:
             ON_AIR_TIME = None
 
@@ -450,15 +484,17 @@ def remove_live_input_from_live_channel():
 def start_live_channel_main():
     try:
         CHANNEL_ID = input("Enter the channel id of the channel you want to start: ")    
-        nomad_sdk.start_live_channel(CHANNEL_ID)   
+        WAIT_FOR_START = input("Do you want to wait for the channel to start (y/n)?: ") == "y"
+        nomad_sdk.start_live_channel(CHANNEL_ID, WAIT_FOR_START)   
     except:
         raise Exception("Live Channel failed to start")
 def stop_live_channel_main():
     try:
         CHANNEL_ID = input("Enter the channel id of the channel you want to stop: ")
+        WAIT_FOR_STOP = input("Do you want to wait for the channel to stop (y/n)?: ") == "y"
 
 
-        nomad_sdk.stop_live_channel(CHANNEL_ID)
+        nomad_sdk.stop_live_channel(CHANNEL_ID, WAIT_FOR_STOP)
 
     except:
         raise Exception("Live Channel failed to stop")
@@ -514,20 +550,23 @@ def get_live_output_types():
     
 def create_live_output():
     try:
+        OUTPUT_TYPES = nomad_sdk.get_live_output_types()
+
         NAME = input("Enter the name of the output: ")
-        TYPE = input("Enter the type of output you want to create (Archive, LiveVodHls, MediaPackage, MediaStore, Rtmp, Rtp, RtpFec, S3): ")
+        TYPE_DESCRIPTION = input("Enter the type of output you want to create (Archive, LiveVodHls, MediaPackage, MediaStore, Rtmp, Rtp, RtpFec, S3): ")
+        TYPE = next((OUTPUT_TYPE for OUTPUT_TYPE in OUTPUT_TYPES if OUTPUT_TYPE["description"] == TYPE_DESCRIPTION), None)
         IS_ACTIVE= input("Do you want to enable the output (y/n)?: ") == "y"
-        AUDIO_BITRATE = input("Enter the audio bitrate of the output: ") if input("Do you want to set a audio bitrate (y/n)?: ") == "y" else None
+        AUDIO_BITRATE = int(input("Enter the audio bitrate of the output: ")) if input("Do you want to set a audio bitrate (y/n)?: ") == "y" else None
         OUTPUT_STREAM_KEY = input("Enter the output stream key of the output: ") if input("Do you want to set a output stream key (y/n)?: ") == "y" else None
         OUTPUT_URL = input("Enter the output url of the output: ") if input("Do you want to set a output url (y/n)?: ") == "y" else None
         SECONDARY_OUTPUT_STREAM_KEY = input("Enter the secondary output stream key of the output: ") if input("Do you want to set a secondary output stream key (y/n)?: ") == "y" else None
         SECONDARY_OUTPUT_URL = input("Enter the secondary output url of the output: ") if input("Do you want to set a secondary output url (y/n)?: ") == "y" else None
-        VIDEO_BITRATE = input("Enter the video bitrate of the output: ") if input("Do you want to set a video bitrate (y/n)?: ") == "y" else None
+        VIDEO_BITRATE = int(input("Enter the video bitrate of the output: ")) if input("Do you want to set a video bitrate (y/n)?: ") == "y" else None
         VIDEO_BITRATE_MODE = input("Enter the video bitrate mode of the output (CBR, VBR): ") if input("Do you want to set a video bitrate mode (y/n)?: ") == "y" else None
         VIDEO_CODEC = input("Enter the video codec of the output (H264, H265): ") if input("Do you want to set a video codec (y/n)?: ") == "y" else None
-        VIDEO_FRAMES_PER_SECOND = input("Enter the video frames per second of the output: ") if input("Do you want to set a video frames per second (y/n)?: ") == "y" else None
-        VIDEO_HEIGHT = input("Enter the video height of the output: ") if input("Do you want to set a video height (y/n)?: ") == "y" else None
-        VIDEO_WIDTH = input("Enter the video width of the output: ") if input("Do you want to set a video width (y/n)?: ") == "y" else None
+        VIDEO_FRAMES_PER_SECOND = float(input("Enter the video frames per second of the output: ")) if input("Do you want to set a video frames per second (y/n)?: ") == "y" else None
+        VIDEO_HEIGHT = int(input("Enter the video height of the output: ")) if input("Do you want to set a video height (y/n)?: ") == "y" else None
+        VIDEO_WIDTH = int(input("Enter the video width of the output: ")) if input("Do you want to set a video width (y/n)?: ") == "y" else None
 
         OUTPUT_RESPONSE = nomad_sdk.create_live_output_profile(NAME, TYPE, IS_ACTIVE, AUDIO_BITRATE, OUTPUT_STREAM_KEY,
                                                        OUTPUT_URL, SECONDARY_OUTPUT_STREAM_KEY, SECONDARY_OUTPUT_URL,
@@ -541,21 +580,24 @@ def create_live_output():
     
 def update_live_output():
     try:
+        OUTPUT_TYPES = nomad_sdk.get_live_output_types()
+
         ID = input("Enter the id of the output you want to update: ")
         NAME = input("Enter the name of the output: ") if input("Do you want to update the name (y/n)?: ") == "y" else None
-        TYPE = input("Enter the type of output you want to update (Archive, LiveVodHls, MediaPackage, MediaStore, Rtmp, Rtp, RtpFec, S3): ") if input("Do you want to update the type (y/n)?: ") == "y" else None
+        TYPE_DESCRIPTION = input("Enter the type of output you want to update (Archive, LiveVodHls, MediaPackage, MediaStore, Rtmp, Rtp, RtpFec, S3): ") if input("Do you want to update the type (y/n)?: ") == "y" else None
+        TYPE = next((OUTPUT_TYPE for OUTPUT_TYPE in OUTPUT_TYPES if OUTPUT_TYPE["description"] == TYPE_DESCRIPTION), None)
         IS_ACTIVE= input("Do you want to enable the output (y/n)?: ") == "y"
-        AUDIO_BITRATE = input("Enter the audio bitrate of the output: ") if input("Do you want to update the audio bitrate (y/n)?: ") == "y" else None
+        AUDIO_BITRATE = int(input("Enter the audio bitrate of the output: ")) if input("Do you want to update the audio bitrate (y/n)?: ") == "y" else None
         OUTPUT_STREAM_KEY = input("Enter the output stream key of the output: ") if input("Do you want to update the output stream key (y/n)?: ") == "y" else None
         OUTPUT_URL = input("Enter the output url of the output: ") if input("Do you want to update the output url (y/n)?: ") == "y" else None
         SECONDARY_OUTPUT_STREAM_KEY = input("Enter the secondary output stream key of the output: ") if input("Do you want to update the secondary output stream key (y/n)?: ") == "y" else None
         SECONDARY_OUTPUT_URL = input("Enter the secondary output url of the output: ") if input("Do you want to update the secondary output url (y/n)?: ") == "y" else None
-        VIDEO_BITRATE = input("Enter the video bitrate of the output: ") if input("Do you want to update the video bitrate (y/n)?: ") == "y" else None
+        VIDEO_BITRATE = int(input("Enter the video bitrate of the output: ")) if input("Do you want to update the video bitrate (y/n)?: ") == "y" else None
         VIDEO_BITRATE_MODE = input("Enter the video bitrate mode of the output (CBR, VBR): ") if input("Do you want to update the video bitrate mode (y/n)?: ") == "y" else None
         VIDEO_CODEC = input("Enter the video codec of the output (H264, H265): ") if input("Do you want to update the video codec (y/n)?: ") == "y" else None
-        VIDEO_FRAMES_PER_SECOND = input("Enter the video frames per second of the output: ") if input("Do you want to update the video frames per second (y/n)?: ") == "y" else None
-        VIDEO_HEIGHT = input("Enter the video height of the output: ") if input("Do you want to update the video height (y/n)?: ") == "y" else None
-        VIDEO_WIDTH = input("Enter the video width of the output: ") if input("Do you want to update the video width (y/n)?: ") == "y" else None
+        VIDEO_FRAMES_PER_SECOND = float(input("Enter the video frames per second of the output: ")) if input("Do you want to update the video frames per second (y/n)?: ") == "y" else None
+        VIDEO_HEIGHT = int(input("Enter the video height of the output: ")) if input("Do you want to update the video height (y/n)?: ") == "y" else None
+        VIDEO_WIDTH = int(input("Enter the video width of the output: ")) if input("Do you want to update the video width (y/n)?: ") == "y" else None
 
         OUTPUT_RESPONSE = nomad_sdk.update_live_output_profile(ID, NAME, TYPE, IS_ACTIVE, AUDIO_BITRATE, OUTPUT_STREAM_KEY,
                                                        OUTPUT_URL, SECONDARY_OUTPUT_STREAM_KEY, SECONDARY_OUTPUT_URL,
@@ -600,11 +642,11 @@ def create_live_output_profile_group():
     try:
         NAME = input("Enter the name of the output profile group: ")
         IS_ENABLED = input("Do you want to enable the output profile group (y/n)?: ") == "y"
-        MANIFEST_TYPE = input("Enter the manifest type of the output profile group: ")
+        MANIFEST_TYPE = input("Enter the manifest type of the output profile group (HLS, DASH, or BOTH): ")
         IS_DEFAULT_GROUP = input("Do you want to enable the default group (y/n)?: ") == "y"
         LIVE_OUTPUT_TYPE_ID = input("Enter the live output type id of the output profile group: ")
         ARCHIVE_LIVE_OUTPUT_PROFILE_ID = input("Enter the archive live output profile id of the output profile group: ") if input("Do you want to add an archive live output profile (y/n)?: ") == "y" else None
-        LIVE_OUTPUT_PROFILE_IDS = input("Enter the live output profile ids of the output profile group (separated by comma): ").split(",")
+        LIVE_OUTPUT_PROFILE_IDS = [PROFILE_ID.strip() for PROFILE_ID in input("Enter the live output profile ids of the output profile group (separated by comma): ").split(",")]
 
         LIVE_OUTPUT_TYPES = nomad_sdk.get_live_output_types()
         LIVE_OUTPUT_TYPE = next(live_output_type for live_output_type in LIVE_OUTPUT_TYPES if live_output_type["id"] == LIVE_OUTPUT_TYPE_ID)
@@ -633,11 +675,11 @@ def update_live_output_profile_group():
         ID = input("Enter the id of the output profile group you want to update: ")
         NAME = input("Enter the name of the output profile group: ") if input("Do you want to update the name (y/n)?: ") == "y" else None
         IS_ENABLED = input("Do you want to enable the output profile group (y/n)?: ") == "y"
-        MANIFEST_TYPE = input("Enter the manifest type of the output profile group") if input("Do you want to update the manifest type (y/n)?: ") == "y" else None
+        MANIFEST_TYPE = input("Enter the manifest type of the output profile group (HLS, DASH, or BOTH): ") if input("Do you want to update the manifest type (y/n)?: ") == "y" else None
         IS_DEFAULT_GROUP = input("Do you want to enable the default group (y/n)?: ") == "y"
         LIVE_OUTPUT_TYPE_ID = input("Enter the live output type id of the output profile group") if input("Do you want to update the live output type id (y/n)?: ") == "y" else None
         ARCHIVE_LIVE_OUTPUT_PROFILE_ID = input("Enter the archive live output profile id of the output profile group") if input("Do you want to update the archive live output profile id (y/n)?: ") == "y" else None
-        LIVE_OUTPUT_PROFILE_IDS = input("Enter the live output profile ids of the output profile group (separated by comma): ").split(",") if input("Do you want to update the live output profile ids (y/n)?: ") == "y" else None
+        LIVE_OUTPUT_PROFILE_IDS = [PROFILE_ID.strip() for PROFILE_ID in input("Enter the live output profile ids of the output profile group (separated by comma): ").split(",")] if input("Do you want to update the live output profile ids (y/n)?: ") == "y" else None
 
         LIVE_OUTPUT_TYPES = nomad_sdk.get_live_output_types()
         LIVE_OUTPUT_TYPE = next(live_output_type for live_output_type in LIVE_OUTPUT_TYPES if live_output_type["id"] == LIVE_OUTPUT_TYPE_ID) if LIVE_OUTPUT_TYPE_ID else None
@@ -699,8 +741,8 @@ def start_broadcast_main():
         PREROLL_ASSET_ID = input("Enter the asset id of the preroll asset: ")
         POSTROLL_ASSET_ID = input("Enter the asset id of the postroll asset: ")
         LIVE_INPUT_ID = input("Enter the input id of the live input: ")
-        RELATED_CONTENT_IDS = input("Enter the related content ids of the related content (separated by comma): ").split(",")
-        TAGS_IDS = input("Enter the tags ids of the tags (separated by comma): ").split(",")
+        RELATED_CONTENT_IDS = [RELATED_CONTENT_ID.strip() for RELATED_CONTENT_ID in input("Enter the related content ids of the related content (separated by comma): ").split(",") if RELATED_CONTENT_ID.strip()]
+        TAGS_IDS = [TAG_ID.strip() for TAG_ID in input("Enter the tags ids of the tags (separated by comma): ").split(",") if TAG_ID.strip()]
 
 
         START_BROADCAST_RESPONSE = nomad_sdk.start_broadcast(CHANNEL_ID, PREROLL_ASSET_ID, 
@@ -766,8 +808,8 @@ def cancel_segment_main():
 def complete_segment_main():
     try:
         ID = input("Enter the id of the segment you want to complete: ")
-        RELATED_CONTENT_IDS = input("Enter the related content ids of the related content (separated by comma): ").split(",")
-        TAGS_IDS = input("Enter the tags ids of the tags (separated by comma): ").split(",")
+        RELATED_CONTENT_IDS = [RELATED_CONTENT_ID.strip() for RELATED_CONTENT_ID in input("Enter the related content ids of the related content (separated by comma): ").split(",") if RELATED_CONTENT_ID.strip()]
+        TAGS_IDS = [TAG_ID.strip() for TAG_ID in input("Enter the tags ids of the tags (separated by comma): ").split(",") if TAG_ID.strip()]
 
 
         nomad_sdk.complete_segment(ID, RELATED_CONTENT_IDS, TAGS_IDS)
@@ -780,7 +822,8 @@ def complete_segment_main():
 if __name__ == "__main__":
     while True:
         print("Do you want to get live channels, get a live channel, live channel refresh, create a live "\
-              "channel, clip a live channel, get next event, start output tracking, update a live channel, "\
+              "channel, clip a live channel, get next event, start output tracking, record a live channel from "\
+              "hls artifacts, get a live channel participant token, update a live channel, "\
               "get live inputs, get a live input, create a live input, update a live input, add an asset "\
               "schedule event, get an asset schedule event, update an asset schedule event, remove an asset "\
               "schedule event, move a schedule event, start a live channel, stop a live channel, "\
@@ -791,7 +834,8 @@ if __name__ == "__main__":
               "start a broadcast, cancel a broadcast, stop a broadcast, get all completed segments, start a segment, "\
               "cancel a segment, complete a segment, or exit")
         USER_INPUT = input("Enter get channels, get channel, channel refresh, clip channel, create channel, "\
-                           "clip channel, get next, start tracking, update channel, get inputs, get input, "\
+                           "clip channel, get next, start tracking, record channel, get participant token, "\
+                           "update channel, get inputs, get input, "\
                            "create input, update input, add event, get event, update event, remove event, "\
                            "move event, start channel, stop channel, add input, get input event, update input "\
                            "event, remove input, delete channel, delete input, get outputs, get output, get "\
@@ -826,6 +870,12 @@ if __name__ == "__main__":
 
         elif USER_INPUT == "start tracking":
             start_output_tracking_main()
+
+        elif USER_INPUT == "record channel":
+            record_live_channel_from_hls_artifacts_main()
+
+        elif USER_INPUT == "get participant token":
+            get_live_channel_participant_token_main()
 
         elif USER_INPUT == "create input":
             create_live_input_main()

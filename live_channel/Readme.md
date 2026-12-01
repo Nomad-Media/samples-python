@@ -42,7 +42,7 @@ To refresh all live channels enter channel refresh when prompted.
 
 ## Create Live Channel
 
-To create a live channel, enter create channel into the prompt. Then enter the name, folder archive id, high availability, live clipping, secure output, output screenshots, and channel type.
+To create a live channel, enter create channel into the prompt. Then enter the name, folder archive id, high availability, live clipping, secure output, output screenshots, channel type, and optionally the security groups and external output profile ids.
 
 ![](images/create-live-channel.png)
 
@@ -80,9 +80,17 @@ To start output tracking, enter start tracking into the prompt, Then enter the i
 > 
 > For more information about the API call used go to [Start Output Tracking](https://developer.nomad-cms.com/docs/start-output-tracking)
 
+## Record Live Channel From HLS Artifacts
+
+To record a live channel from its stored HLS artifacts, enter record channel into the prompt. Then enter the id of the channel, the base file name of the recording, the id of the folder to save the recording to, the start date time of the recording in UTC, the duration of the recording in seconds, and whether to run the recording in the background.
+
+## Get Live Channel Participant Token
+
+To get a participant token for a real-time live channel, enter get participant token into the prompt. Then enter the id of the channel you want to get the participant token for.
+
 ## Update Live Channel
 
-To update a live channel, enter update channel into the prompt. Then enter the id of the channel of the channel you want to update. Then enter the name, folder archive id, high availability, live clipping, secure output, output screenshots, and channel type you want to update.
+To update a live channel, enter update channel into the prompt. Then enter the id of the channel of the channel you want to update. Then enter the name, folder archive id, high availability, live clipping, secure output, output screenshots, channel type, and optionally the security groups and external output profile ids you want to update.
 
 ![](images/update-live-channel.png)
 
@@ -92,7 +100,7 @@ To update a live channel, enter update channel into the prompt. Then enter the i
 
 ## Start Live Channel
 
-To start a live channel, enter start channel into the prompt. Then enter the id of the channel you want to start.
+To start a live channel, enter start channel into the prompt. Then enter the id of the channel you want to start and whether to wait for the channel to start.
 
 ![](images/start-live-channel.png)
 
@@ -102,7 +110,7 @@ To start a live channel, enter start channel into the prompt. Then enter the id 
 
 ## Stop Live Channel
 
-To stop a live channel, enter stop channel into the prompt. Then enter the id of the channel you want to stop.
+To stop a live channel, enter stop channel into the prompt. Then enter the id of the channel you want to stop and whether to wait for the channel to stop.
 
 ![](images/stop-live-channel.png)
 

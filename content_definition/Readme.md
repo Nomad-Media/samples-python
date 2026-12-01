@@ -29,3 +29,27 @@ To get a content definition, enter the content definition id and click the `Get 
 > 📘 Note
 >
 > For more information on the API calls used go to [Get Content Definition](https://developer.nomad-cms.com/docs/get-content-definition).
+
+## Create Content Definition
+
+To create a new content definition, enter 3 when prompted.
+
+> 📘 Note
+>
+> For more information on the API calls used go to [Create Content Definition](https://developer.nomad-cms.com/docs/create-content-definition).
+
+## Update Content Definition
+
+To update a content definition, enter 4 when prompted. Then enter the content definition id and optionally, the name, content fields json, content definition group, content definition type, display field, route item name field, security groups, system roles, include in tags, and index content.
+
+> 📘 Note
+>
+> For more information on the API calls used go to [Update Content Definition](https://developer.nomad-cms.com/docs/update-content-definition).
+
+## Delete Content Definition
+
+To delete a content definition, enter 5 when prompted. Then enter the content definition id.
+
+> 📘 Note
+>
+> For more information on the API calls used go to [Delete Content Definition](https://developer.nomad-cms.com/docs/delete-content-definition).

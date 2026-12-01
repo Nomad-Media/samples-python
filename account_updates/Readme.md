@@ -22,7 +22,7 @@ To get your user, enter user.
 
 ## Update Email
 
-To update your email, enter email. You will then be prompted to enter what you want to change your email to, and your password. Once you have entered those in, your email will be updated.
+To update your email, enter email. You will then be prompted to enter what you want to change your email to. Once you have entered it in, your email will be updated.
 
 ![](images/update-email.png)
 
@@ -32,7 +32,7 @@ To update your email, enter email. You will then be prompted to enter what you w
 
 ## Update Password
 
-To update your password, enter password. You will then be prompted to enter your current password, and your new password. Once you have entered those in, your password will be updated.
+To update your password, enter password. You will then be prompted to enter your new password. Once you have entered it in, your password will be updated.
 
 ![](images/update-password.png)
 

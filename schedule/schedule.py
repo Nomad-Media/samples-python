@@ -23,6 +23,16 @@ def get_list(prompt, keys, required):
 def get_bool(prompt):
     return True if input(f"{prompt} (y/n): ") == "y" else False
 
+def get_properties(prompt, required):
+    properties = {}
+    if required or input(f"Do you want to add {prompt} (y/n): ") == "y":
+        while True:
+            key = input(f"Enter {prompt} key: ")
+            properties[key] = input(f"Enter {prompt} value: ")
+            if input(f"Do you want to add another {prompt} (y/n): ") == "n":
+                break
+    return properties if properties else None
+
 def get_data(prompts):
     data = {}
     for key, value in prompts.items():
@@ -30,6 +40,10 @@ def get_data(prompts):
         if type == "input":
             prompt, type, required = value
             data[key] = get_input(prompt, required)
+        elif type == "int":
+            prompt, type, required = value
+            entered = get_input(prompt, required)
+            data[key] = int(entered) if entered else None
         elif type == "dict":
             prompt, type, keys, required = value
             data[key] = get_dict(prompt, keys, required)
@@ -39,6 +53,9 @@ def get_data(prompts):
         elif type == "bool":
             prompt, type, required = value
             data[key] = get_bool(prompt)
+        elif type == "properties":
+            prompt, type, required = value
+            data[key] = get_properties(prompt, required)
         else:
             data[key] = value
 
@@ -63,19 +80,23 @@ def get_days():
 
 DAYS = get_days()
 
+def get_day_lookups(day_names):
+    names = [name.strip() for name in day_names.split(",")]
+    return [{"id": day["id"], "description": day["title"]} for day in DAYS if day["title"] in names]
+
 def create_intelligent_playlist():
     try:
         prompts = {
-            "COLLECTIONS": ("collection", "list", ["id", "description"], False),
-            "END_SEARCH_DATE": ("end search date (YYYY-MM-DD)", "input", False),
-            "END_SEARCH_DURATION_IN_MINUTES": ("end search duration (in minutes)", "input", True),
-            "NAME": ("name", "input", True),
-            "RELATED_CONTENTS": ("related content", "list", ["id", "description"], False),
-            "SEARCH_DATE": ("search date (YYYY-MM-DD)", "input", False),
-            "SEARCH_DURATION_IN_MINUTES": ("search duration (in minutes)", "input", True),
-            "SEARCH_FILTER_TYPE": ("search filter type: The types are 1 (Random), 2 (Random within a Date Range), 3 (Newest), and 4 (Newest Not Played)", "input", True),
-            "TAGS": ("tag", "list", ["id", "description"], False),
-            "THUMBNAIL_ASSET": ("thumbnail asset", "dict", ["id", "description"], False),
+            "collections": ("collection", "list", ["id", "description"], False),
+            "end_search_date": ("end search date (YYYY-MM-DD)", "input", False),
+            "end_search_duration_in_minutes": ("end search duration (in minutes)", "int", True),
+            "name": ("name", "input", True),
+            "related_contents": ("related content", "list", ["id", "description"], False),
+            "search_date": ("search date (YYYY-MM-DD)", "input", False),
+            "search_duration_in_minutes": ("search duration (in minutes)", "int", True),
+            "search_filter_type": ("search filter type (Random, RandomWithinDateRange, Newest, or NewestNotPlayed)", "input", True),
+            "tags": ("tag", "list", ["id", "description"], False),
+            "thumbnail_asset": ("thumbnail asset", "dict", ["id", "description"], False),
         }
 
         data = get_data(prompts)
@@ -88,10 +109,13 @@ def create_intelligent_playlist():
 def create_intelligent_schedule():
     try:
         prompts = {
-            "DEFAULT_VIDEO_ASSET": ("default video asset", "dict", ["id", "description"], True),
-            "NAME": ("name", "input", True),
-            "THUMBNAIL_ASSET": ("thumbnail asset", "dict", ["id", "description"], False),
-            "TIME_ZONE_ID": ("time zone id", "input", True),
+            "default_video_asset": ("default video asset", "dict", ["id", "description"], True),
+            "name": ("name", "input", True),
+            "thumbnail_asset": ("thumbnail asset", "dict", ["id", "description"], False),
+            "time_zone_id": ("time zone id", "input", False),
+            "route_name": ("route name", "input", False),
+            "loop_playlist": ("loop playlist", "bool", False),
+            "properties": ("property", "properties", False),
         }
 
         data = get_data(prompts)
@@ -104,10 +128,13 @@ def create_intelligent_schedule():
 def create_playlist():
     try:
         prompts = {
-            "NAME": ("name", "input", True),
-            "THUMBNAIL_ASSET": ("thumbnail asset", "dict", ["id",], False),
-            "LOOP_PLAYLIST": ("loop playlist", "bool", False),
-            "DEFAULT_VIDEO_ASSET": ("default video asset", "dict", ["id"], True),
+            "name": ("name", "input", True),
+            "thumbnail_asset": ("thumbnail asset", "dict", ["id",], False),
+            "loop_playlist": ("loop playlist", "bool", False),
+            "default_video_asset": ("default video asset", "dict", ["id"], False),
+            "route_name": ("route name", "input", False),
+            "time_zone_id": ("time zone id", "input", False),
+            "properties": ("property", "properties", False),
         }
 
         data = get_data(prompts)
@@ -120,9 +147,9 @@ def create_playlist():
 def create_playlist_video():
     try:
         prompts = {
-            "PLAYLIST_ID": ("playlist id", "input", True),
-            "VIDEO_ASSET": ("asset", "dict", ["id"], True),
-            "PREVIOUS_ITEM": ("previous item", "dict", ["id"], False)
+            "playlist_id": ("playlist id", "input", True),
+            "video_asset": ("asset", "dict", ["id"], True),
+            "previous_item": ("previous item id", "input", False)
         }
 
         data = get_data(prompts)
@@ -135,17 +162,17 @@ def create_playlist_video():
 def create_schedule_item_asset():
     try:
         prompts = {
-            "SCHEDULE_ID": ("schedule id", "input", True),
-            "ASSET": ("asset", "dict", ["id"], True),
-            "DAYS": ("days", "input", True),
-            "DURATION_TIME_CODE": ("duration time code (hh:mm:ss;fr)", "input", True),
-            "END_TIME_CODE": ("end time code (hh:mm:ss;fr)", "input", True),
-            "PREVIOUS_ITEM": ("previous item", "dict", ["id"], False),
-            "TIME_CODE": ("time code (hh:mm:ss;fr)", "input", True),
+            "schedule_id": ("schedule id", "input", True),
+            "asset": ("asset", "dict", ["id"], True),
+            "days": ("days (day names separated by comma)", "input", True),
+            "duration_time_code": ("duration time code (hh:mm:ss;fr)", "input", True),
+            "end_time_code": ("end time code (hh:mm:ss;fr)", "input", True),
+            "previous_item": ("previous item id", "input", False),
+            "time_code": ("time code (hh:mm:ss;fr)", "input", True),
         }
 
         data = get_data(prompts)
-        data["DAYS"] = [{"id": day["id"], "title": day["title"]} for day in DAYS if day["title"] in data["DAYS"]]
+        data["days"] = get_day_lookups(data["days"])
 
         INFO = nomad_sdk.create_schedule_item_asset(**data)
         print(json.dumps(INFO, indent=4))
@@ -155,18 +182,18 @@ def create_schedule_item_asset():
 def create_schedule_item_live_channel():
     try:
         prompts = {
-            "SCHEDULE_ID": ("schedule id", "input", True),
-            "DAYS": ("days", "input", True),
-            "DURATION_TIME_CODE": ("duration time code (hh:mm:ss;fr)", "input", True),
-            "END_TIME_CODE": ("end time code (hh:mm:ss;fr)", "input", True),
-            "LIVE_CHANNEL": ("live channel", "dict", ["id"], True),
-            "PREVIOUS_ITEM": ("previous item", "dict", ["id"], False),
-            "TIME_CODE": ("time code (hh:mm:ss;fr)", "input", True),
+            "schedule_id": ("schedule id", "input", True),
+            "days": ("days (day names separated by comma)", "input", True),
+            "duration_time_code": ("duration time code (hh:mm:ss;fr)", "input", True),
+            "end_time_code": ("end time code (hh:mm:ss;fr)", "input", True),
+            "live_channel": ("live channel", "dict", ["id"], True),
+            "previous_item": ("previous item id", "input", False),
+            "time_code": ("time code (hh:mm:ss;fr)", "input", True),
         }
 
         data = get_data(prompts)
 
-        data["DAYS"] = [{"id": day["id"], "title": day["title"]} for day in DAYS if day["title"] in data["DAYS"]]
+        data["days"] = get_day_lookups(data["days"])
 
         INFO = nomad_sdk.create_schedule_item_live_channel(**data)
         print(json.dumps(INFO, indent=4))
@@ -176,18 +203,18 @@ def create_schedule_item_live_channel():
 def create_schedule_item_playlist_schedule():
     try:
         prompts = {
-            "SCHEDULE_ID": ("schedule id", "input", True),
-            "DAYS": ("days", "input", True),
-            "DURATION_TIME_CODE": ("duration time code (hh:mm:ss;fr)", "input", True),
-            "END_TIME_CODE": ("end time code (hh:mm:ss;fr)", "input", True),
-            "PLAYLIST_SCHEDULE": ("playlistSchedule", "dict", ["id"], True),
-            "PREVIOUS_ITEM": ("previous item", "dict", ["id"], False),
-            "TIME_CODE": ("time code (hh:mm:ss;fr)", "input", True),
+            "schedule_id": ("schedule id", "input", True),
+            "days": ("days (day names separated by comma)", "input", True),
+            "duration_time_code": ("duration time code (hh:mm:ss;fr)", "input", True),
+            "end_time_code": ("end time code (hh:mm:ss;fr)", "input", True),
+            "playlist_schedule": ("playlistSchedule", "dict", ["id"], True),
+            "previous_item": ("previous item id", "input", False),
+            "time_code": ("time code (hh:mm:ss;fr)", "input", True),
         }
 
         data = get_data(prompts)
 
-        data["DAYS"] = [{"id": day["id"], "title": day["title"]} for day in DAYS if day["title"] in data["DAYS"]]
+        data["days"] = get_day_lookups(data["days"])
 
         INFO = nomad_sdk.create_schedule_item_playlist_schedule(**data)
         print(json.dumps(INFO, indent=4))
@@ -197,25 +224,25 @@ def create_schedule_item_playlist_schedule():
 def create_schedule_item_search_filter():
     try:
         prompts = {
-            "SCHEDULE_ID": ("schedule id", "input", True),\
-            "COLLECTIONS": ("collection", "list", ["id", "description"], False),
-            "DAYS": ("days", "input", True),
-            "DURATION_TIME_CODE": ("duration time code (hh:mm:ss;fr)", "input", True),
-            "END_SEARCH_DATE": ("end search date (YYYY-MM-DD)", "input", False),
-            "END_SEARCH_DURATION_IN_MINUTES": ("end search duration (in minutes)", "input", True),
-            "END_TIME_CODE": ("end time code (hh:mm:ss;fr)", "input", True),
-            "PREVIOUS_ITEM": ("previous item", "dict", ["id", "description"], False),
-            "RELATED_CONTENTS": ("related content", "list", ["id", "description"], False),
-            "SEARCH_DATE": ("search date (YYYY-MM-DD)", "input", False),
-            "SEARCH_DURATION_IN_MINUTES": ("search duration (in minutes)", "input", True),
-            "SEARCH_FILTER_TYPE": ("search filter: The types are 1 (Random), 2 (Random within a Date Range), 3 (Newest), and 4 (Newest Not Played)", "input", True),
-            "TAGS": ("tag", "list", ["id", "description"], False),
-            "TIME_CODE": ("time code (hh:mm:ss;fr)", "input", True),
+            "schedule_id": ("schedule id", "input", True),\
+            "collections": ("collection", "list", ["id", "description"], False),
+            "days": ("days (day names separated by comma)", "input", True),
+            "duration_time_code": ("duration time code (hh:mm:ss;fr)", "input", True),
+            "end_search_date": ("end search date (YYYY-MM-DD)", "input", False),
+            "end_search_duration_in_minutes": ("end search duration (in minutes)", "int", True),
+            "end_time_code": ("end time code (hh:mm:ss;fr)", "input", True),
+            "previous_item": ("previous item id", "input", False),
+            "related_contents": ("related content", "list", ["id", "description"], False),
+            "search_date": ("search date (YYYY-MM-DD)", "input", False),
+            "search_duration_in_minutes": ("search duration (in minutes)", "int", True),
+            "search_filter_type": ("search filter type (Random, RandomWithinDateRange, Newest, or NewestNotPlayed)", "input", True),
+            "tags": ("tag", "list", ["id", "description"], False),
+            "time_code": ("time code (hh:mm:ss;fr)", "input", True),
         }
 
         data = get_data(prompts)
 
-        data["DAYS"] = [{"id": day["id"], "title": day["title"]} for day in DAYS if day["title"] in data["DAYS"]]
+        data["days"] = get_day_lookups(data["days"])
 
         INFO = nomad_sdk.create_schedule_item_search_filter(**data)
         print(json.dumps(INFO, indent=4))
@@ -323,9 +350,10 @@ def move_schedule_item():
 def publish_intelligent_schedule():
     try:
         ID = input("Enter intelligent schedule: ")
-        NUM_LOCKED_DAYS = input("Enter number of days you want the intelligent schedule to be locked: ")
+        NUM_LOCKED_DAYS = int(input("Enter number of days you want the intelligent schedule to be locked: "))
+        BACKGROUND = input("Enter if you want to publish in the background (y/n): ") == "y"
 
-        nomad_sdk.publish_intelligent_schedule(ID, NUM_LOCKED_DAYS)
+        nomad_sdk.publish_intelligent_schedule(ID, NUM_LOCKED_DAYS, BACKGROUND)
     except:
         raise Exception()
     
@@ -333,8 +361,9 @@ def start_schedule():
     try:
         ID = input("Enter schedule id: ")
         SKIP_CLEANUP_ON_FAILURE = input("Enter if you want to skip cleanup on failure (y/n): ") == "y"
+        BACKGROUND = input("Enter if you want to start the schedule in the background (y/n): ") == "y"
 
-        nomad_sdk.start_schedule(ID, SKIP_CLEANUP_ON_FAILURE)
+        nomad_sdk.start_schedule(ID, SKIP_CLEANUP_ON_FAILURE, BACKGROUND)
     except:
         raise Exception()
     
@@ -342,25 +371,26 @@ def stop_schedule():
     try:
         ID = input("Enter schedule id: ")
         FORCE_STOP = input("Enter if you want to force stop (y/n): ") == "y"
+        BACKGROUND = input("Enter if you want to stop the schedule in the background (y/n): ") == "y"
 
-        nomad_sdk.stop_schedule(ID, FORCE_STOP)
+        nomad_sdk.stop_schedule(ID, FORCE_STOP, BACKGROUND)
     except:
         raise Exception()
     
 def update_intelligent_playlist():
     try:
         prompts = {
-            "SCHEDULE_ID": ("id", "input", True),
-            "COLLECTIONS": ("collection", "list", ["id", "description"], False),
-            "END_SEARCH_DATE": ("end search date (YYYY-MM-DD)", "input", False),
-            "END_SEARCH_DURATION_IN_MINUTES": ("end search duration (in minutes)", "input", False),
-            "NAME": ("name", "input", False),
-            "RELATED_CONTENTS": ("related content", "list", ["id", "description"], False),
-            "SEARCH_DATE": ("search date (YYYY-MM-DD)", "input", False),
-            "SEARCH_DURATION_IN_MINUTES": ("search duration (in minutes)", "input", False),
-            "SEARCH_FILTER_TYPE": ("search filter type: The types are 1 (Random), 2 (Random within a Date Range), 3 (Newest), and 4 (Newest Not Played)", "input", False),
-            "TAGS": ("tag", "list", ["id", "description"], False),
-            "THUMBNAIL_ASSET": ("thumbnail asset", "dict", ["id", "description"], False),
+            "schedule_id": ("id", "input", True),
+            "collections": ("collection", "list", ["id", "description"], False),
+            "end_search_date": ("end search date (YYYY-MM-DD)", "input", False),
+            "end_search_duration_in_minutes": ("end search duration (in minutes)", "int", False),
+            "name": ("name", "input", False),
+            "related_contents": ("related content", "list", ["id", "description"], False),
+            "search_date": ("search date (YYYY-MM-DD)", "input", False),
+            "search_duration_in_minutes": ("search duration (in minutes)", "int", False),
+            "search_filter_type": ("search filter type (Random, RandomWithinDateRange, Newest, or NewestNotPlayed)", "input", False),
+            "tags": ("tag", "list", ["id", "description"], False),
+            "thumbnail_asset": ("thumbnail asset", "dict", ["id", "description"], False),
         }
 
         data = get_data(prompts)
@@ -373,11 +403,11 @@ def update_intelligent_playlist():
 def update_intelligent_schedule():
     try:
         prompts = {
-            "SCHEDULE_ID": ("id", "input", True),
-            "DEFAULT_VIDEO_ASSET": ("default video asset", "dict", ["id", "description"], False),
-            "NAME": ("name", "input", False),
-            "THUMBNAIL_ASSET": ("thumbnail asset", "dict", ["id", "description"], False),
-            "TIME_ZONE_ID": ("time zone id", "input", False),
+            "schedule_id": ("id", "input", True),
+            "default_video_asset": ("default video asset", "dict", ["id", "description"], False),
+            "name": ("name", "input", False),
+            "thumbnail_asset": ("thumbnail asset", "dict", ["id", "description"], False),
+            "time_zone_id": ("time zone id", "input", False),
         }
 
         data = get_data(prompts)
@@ -390,11 +420,14 @@ def update_intelligent_schedule():
 def update_playlist():
     try:
         prompts = {
-            "SCHEDULE_ID": ("id", "input", True),
-            "NAME": ("name", "input", False),
-            "THUMBNAIL_ASSET": ("thumbnail asset", "dict", ["id", "description"], False),
-            "LOOP_PLAYLIST": ("loop playlist", "bool", False),
-            "DEFAULT_VIDEO_ASSET": ("default video asset", "dict", ["id", "description"], False),
+            "schedule_id": ("id", "input", True),
+            "name": ("name", "input", False),
+            "thumbnail_asset": ("thumbnail asset", "dict", ["id", "description"], False),
+            "loop_playlist": ("loop playlist", "bool", False),
+            "default_video_asset": ("default video asset", "dict", ["id", "description"], False),
+            "route_name": ("route name", "input", False),
+            "time_zone_id": ("time zone id", "input", False),
+            "properties": ("property", "properties", False),
         }
 
         data = get_data(prompts)
@@ -407,9 +440,9 @@ def update_playlist():
 def update_playlist_video():
     try:
         prompts = {
-            "PLAYLIST_ID": ("playlist id", "input", True),
-            "ITEM_ID": ("item id", "input", True),
-            "ASSET": ("asset", "dict", ["id", "description"], False)
+            "playlist_id": ("playlist id", "input", True),
+            "item_id": ("item id", "input", True),
+            "asset": ("asset", "dict", ["id", "description"], False)
         }
 
         data = get_data(prompts)
@@ -422,20 +455,19 @@ def update_playlist_video():
 def update_schedule_item_asset():
     try:
         prompts = {
-            "SCHEDULE_ID": ("schedule id", "input", True),
-            "ITEM_ID": ("item id", "input", True),
-            "ASSET": ("asset", "dict", ["id", "description"], False),
-            "DAYS": ("days", "input", False),
-            "DURATION_TIME_CODE": ("duration time code (hh:mm:ss;fr)", "input", False),
-            "END_TIME_CODE": ("end time code (hh:mm:ss;fr)", "input", False),
-            "PREVIOUS_ITEM": ("previous item", "dict", ["id", "description"], False),
-            "TIME_CODE": ("time code (hh:mm:ss;fr)", "input", False),
+            "schedule_id": ("schedule id", "input", True),
+            "item_id": ("item id", "input", True),
+            "asset": ("asset", "dict", ["id", "description"], False),
+            "days": ("days (day names separated by comma)", "input", False),
+            "duration_time_code": ("duration time code (hh:mm:ss;fr)", "input", False),
+            "end_time_code": ("end time code (hh:mm:ss;fr)", "input", False),
+            "time_code": ("time code (hh:mm:ss;fr)", "input", False),
         }
 
         data = get_data(prompts)
 
-        if data["DAYS"]:   
-            data["DAYS"] = [{"id": day["id"], "title": day["title"]} for day in DAYS if day["title"] in data["DAYS"]]
+        if data["days"]:   
+            data["days"] = get_day_lookups(data["days"])
 
         INFO = nomad_sdk.update_schedule_item_asset(**data)
         print(json.dumps(INFO, indent=4))
@@ -445,19 +477,19 @@ def update_schedule_item_asset():
 def update_schedule_item_live_channel():
     try:
         prompts = {
-            "SCHEDULE_ID": ("schedule id", "input", True),
-            "ITEM_ID": ("item id", "input", True),
-            "DAYS": ("days", "input", False),
-            "DURATION_TIME_CODE": ("duration time code (hh:mm:ss;fr)", "input", False),
-            "END_TIME_CODE": ("end time code (hh:mm:ss;fr)", "input", False),
-            "LIVE_CHANNEL": ("live channel", "dict", ["id", "description"], False),
-            "TIME_CODE": ("time code (hh:mm:ss;fr)", "input", False),
+            "schedule_id": ("schedule id", "input", True),
+            "item_id": ("item id", "input", True),
+            "days": ("days (day names separated by comma)", "input", False),
+            "duration_time_code": ("duration time code (hh:mm:ss;fr)", "input", False),
+            "end_time_code": ("end time code (hh:mm:ss;fr)", "input", False),
+            "live_channel": ("live channel", "dict", ["id", "description"], False),
+            "time_code": ("time code (hh:mm:ss;fr)", "input", False),
         }
 
         data = get_data(prompts)
 
-        if data["DAYS"]:
-            data["DAYS"] = [{"id": day["id"], "title": day["title"]} for day in DAYS if day["title"] in data["DAYS"]]
+        if data["days"]:
+            data["days"] = get_day_lookups(data["days"])
 
         INFO = nomad_sdk.update_schedule_item_live_channel(**data)
         print(json.dumps(INFO, indent=4))
@@ -467,19 +499,19 @@ def update_schedule_item_live_channel():
 def update_schedule_item_playlist():
     try:
         prompts = {
-            "SCHEDULE_ID": ("schedule id", "input", True),
-            "ITEM_ID": ("item id", "input", True),
-            "DAYS": ("days", "input", False),
-            "DURATION_TIME_CODE": ("duration time code (hh:mm:ss;fr)", "input", False),
-            "END_TIME_CODE": ("end time code (hh:mm:ss;fr)", "input", False),
-            "PLAYLIST_SCHEDULE": ("playlistSchedule", "dict", ["id", "description"], False),
-            "TIME_CODE": ("time code (hh:mm:ss;fr)", "input", False),
+            "schedule_id": ("schedule id", "input", True),
+            "item_id": ("item id", "input", True),
+            "days": ("days (day names separated by comma)", "input", False),
+            "duration_time_code": ("duration time code (hh:mm:ss;fr)", "input", False),
+            "end_time_code": ("end time code (hh:mm:ss;fr)", "input", False),
+            "playlist_schedule": ("playlistSchedule", "dict", ["id", "description"], False),
+            "time_code": ("time code (hh:mm:ss;fr)", "input", False),
         }
 
         data = get_data(prompts)
 
-        if data["DAYS"]:
-            data["DAYS"] = [{"id": day["id"], "title": day["title"]} for day in DAYS if day["title"] in data["DAYS"]]
+        if data["days"]:
+            data["days"] = get_day_lookups(data["days"])
 
         INFO = nomad_sdk.update_schedule_item_playlist_schedule(**data)
         print(json.dumps(INFO, indent=4))
@@ -489,26 +521,27 @@ def update_schedule_item_playlist():
 def update_schedule_item_search_filter():
     try:
         prompts = {
-            "SCHEDULE_ID": ("schedule id", "input", True),
-            "ITEM_ID": ("item id", "input", True),
-            "COLLECTIONS": ("collection", "list", ["id", "description"], False),
-            "DAYS": ("days", "input", False),
-            "DURATION_TIME_CODE": ("duration time code (hh:mm:ss;fr)", "input", False),
-            "END_SEARCH_DATE": ("end search date (YYYY-MM-DD)", "input", False),
-            "END_SEARCH_DURATION_IN_MINUTES": ("end search duration (in minutes)", "input", False),
-            "END_TIME_CODE": ("end time code (hh:mm:ss;fr)", "input", False),
-            "RELATED_CONTENTS": ("related content", "list", ["id", "description"], False),
-            "SEARCH_DATE": ("search date (YYYY-MM-DD)", "input", False),
-            "SEARCH_DURATION_IN_MINUTES": ("search duration (in minutes)", "input", False),
-            "SEARCH_FILTER_TYPE": ("search filter: The types are 1 (Random), 2 (Random within a Date Range), 3 (Newest), and 4 (Newest Not Played)", "dict", ["id", "description"], False),
-            "TAGS": ("tag", "list", ["id", "description"], False),
-            "TIME_CODE": ("time code (hh:mm:ss;fr)", "input", False),
+            "schedule_id": ("schedule id", "input", True),
+            "item_id": ("item id", "input", True),
+            "collections": ("collection", "list", ["id", "description"], False),
+            "days": ("days (day names separated by comma)", "input", False),
+            "duration_time_code": ("duration time code (hh:mm:ss;fr)", "input", False),
+            "end_search_date": ("end search date (YYYY-MM-DD)", "input", False),
+            "end_search_duration_in_minutes": ("end search duration (in minutes)", "int", False),
+            "end_time_code": ("end time code (hh:mm:ss;fr)", "input", False),
+            "related_contents": ("related content", "list", ["id", "description"], False),
+            "search_date": ("search date (YYYY-MM-DD)", "input", False),
+            "search_duration_in_minutes": ("search duration (in minutes)", "int", False),
+            "search_filter_type": ("search filter type (Random, RandomWithinDateRange, Newest, or NewestNotPlayed)", "input", False),
+            "tags": ("tag", "list", ["id", "description"], False),
+            "time_code": ("time code (hh:mm:ss;fr)", "input", False),
+            "previous_item": ("previous item id", "input", False),
         }
 
         data = get_data(prompts)
 
-        if data["DAYS"]:
-            data["DAYS"] = [{"id": day["id"], "title": day["title"]} for day in DAYS if day["title"] in data["DAYS"]]
+        if data["days"]:
+            data["days"] = get_day_lookups(data["days"])
 
         INFO = nomad_sdk.update_schedule_item_search_filter(**data)
         print(json.dumps(INFO, indent=4))

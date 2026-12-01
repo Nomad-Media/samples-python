@@ -25,15 +25,18 @@ def asset_external_upload():
         FILE_PATH = get_input("file path", True)
         TAGS = get_list("tag", ["id"], False)
         LANGUAGE = get_dict("language", ["id"], False)
+        UPLOAD_REPLACE_OPTIONS = get_input("upload replace options (separated by comma) (ReplaceDisplayName, ReplaceDisplayDate, ReplaceLanguage, RecreateThumbnail, RecreatePreview, RecreateSubtitles)", False)
 
         LANGUAGE_ID = LANGUAGE["id"] if LANGUAGE else None
+        UPLOAD_REPLACE_OPTIONS = [option.strip() for option in UPLOAD_REPLACE_OPTIONS.split(",")] if UPLOAD_REPLACE_OPTIONS else None
 
         PLACEHOLDER_INFO = nomad_sdk.create_placeholder_asset(PARENT_DIR_ID, ASSET_NAME)
 
-        nomad_sdk.upload_asset(ASSET_NAME, PLACEHOLDER_INFO["id"], None, "replace", 
-                               FILE_PATH, PARENT_DIR_ID, LANGUAGE_ID)
+        nomad_sdk.upload_asset(ASSET_NAME, PLACEHOLDER_INFO["id"], None, "Replace", 
+                               FILE_PATH, PARENT_DIR_ID, LANGUAGE_ID, UPLOAD_REPLACE_OPTIONS)
         
-        nomad_sdk.bulk_update_metadata([PLACEHOLDER_INFO["id"]], None, None, [item["id"] for item in TAGS], None)
+        if TAGS:
+            nomad_sdk.bulk_update_metadata([PLACEHOLDER_INFO["id"]], None, None, [item["id"] for item in TAGS], None)
 
     except Exception as e:
         print(f"Error: {e}")

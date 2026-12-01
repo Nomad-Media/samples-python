@@ -22,9 +22,10 @@ def create_content_main():
     try:
         CONTENT_DEFINITION_ID = input("Enter contentent definition id: ")
         LANGUAGE_ID = input("Enter language id: ") if input("Do you want to add a language id (y/n): ") == "y" else None
+        PROPERTIES = json.loads(input("Enter the property json: \n")) if input("Do you want to add properties (y/n): ") == "y" else None
         
         print("Creating content")
-        ID = nomad_sdk.create_content(CONTENT_DEFINITION_ID, LANGUAGE_ID)
+        ID = nomad_sdk.create_content(CONTENT_DEFINITION_ID, LANGUAGE_ID, PROPERTIES)
         print(json.dumps(ID, indent=4))
 
     except:

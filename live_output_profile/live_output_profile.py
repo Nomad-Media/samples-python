@@ -25,17 +25,17 @@ def create_live_output_profile():
     NAME = input("Enter the name of the new profile: ")
     OUTPUT_TYPE_DESCRIPTION = input(f"Enter the output type: {', '.join([OUTPUT_TYPE['description'] for OUTPUT_TYPE in OUTPUT_TYPES])}: ") if input("Do you want to use the default output type? (y/n): ") == "n" else None
     ENABLED = input("Do you want to enable the profile? (y/n): ") == "y"
-    AUDIO_BITRATE = float(input("Enter the audio bitrate: ")) if input("Do you want to enter an audio bitrate (y/n): ") == "y" else None
+    AUDIO_BITRATE = int(input("Enter the audio bitrate: ")) if input("Do you want to enter an audio bitrate (y/n): ") == "y" else None
     OUTPUT_STREAM_KEY = input("Enter the output stream key: ") if input("Do you want to enter an output stream key? (y/n): ") == "y" else None
     OUTPUT_URL = input("Enter the output URL: ") if input("Do you want to enter an output URL? (y/n): ") == "y" else None
     SECONDARY_OUTPUT_STREAM_KEY = input("Enter the secondary output stream key: ") if input("Do you want to enter a secondary output stream key? (y/n): ") == "y" else None
     SECONDARY_OUTPUT_URL = input("Enter the secondary output URL: ") if input("Do you want to enter a secondary output URL? (y/n): ") == "y" else None
-    VIDEO_BITRATE = float(input("Enter the video bitrate: ")) if input("Do you want to enter a video bitrate? (y/n): ") == "y" else None
+    VIDEO_BITRATE = int(input("Enter the video bitrate: ")) if input("Do you want to enter a video bitrate? (y/n): ") == "y" else None
     VIDEO_BITRATE_MODE = input("Enter the video bitrate mode: (CBR or VBR)") if input("Do you want to enter a video bitrate mode? (y/n): ") == "y" else None
     VIDEO_CODEC = input("Enter the video codec: (H264 or H265)") if input("Do you want to enter a video codec? (y/n): ") == "y" else None
     VIDEO_FRAMES_PER_SECOND = float(input("Enter the video frames per second: ")) if input("Do you want to enter the video frames per second? (y/n): ") == "y" else None
-    VIDEO_HEIGHT = float(input("Enter the video height: ")) if input("Do you want to enter the video height? (y/n): ") == "y" else None
-    VIDEO_WIDTH = float(input("Enter the video width: ")) if input("Do you want to enter the video width? (y/n): ") == "y" else None
+    VIDEO_HEIGHT = int(input("Enter the video height: ")) if input("Do you want to enter the video height? (y/n): ") == "y" else None
+    VIDEO_WIDTH = int(input("Enter the video width: ")) if input("Do you want to enter the video width? (y/n): ") == "y" else None
 
     OUTPUT_TYPE = next((OUTPUT_TYPE for OUTPUT_TYPE in OUTPUT_TYPES if OUTPUT_TYPE['description'] == OUTPUT_TYPE_DESCRIPTION), None)
 
@@ -53,17 +53,17 @@ def update_live_output_profile():
     NAME = input("Enter the name of the new profile: ") if input("Do you want to update the name? (y/n): ") == "y" else None
     OUTPUT_TYPE_DESCRIPTION = input(f"Enter the output type: {', '.join([OUTPUT_TYPE['description'] for OUTPUT_TYPE in OUTPUT_TYPES])}: ") if input("Do you want to use the default output type? (y/n): ") == "n" else None
     ENABLED = input("Do you want to enable the profile? (y/n): ") == "y" 
-    AUDIO_BITRATE = float(input("Enter the audio bitrate: ")) if input("Do you want to enter an audio bitrate (y/n): ") == "y" else None
+    AUDIO_BITRATE = int(input("Enter the audio bitrate: ")) if input("Do you want to enter an audio bitrate (y/n): ") == "y" else None
     OUTPUT_STREAM_KEY = input("Enter the output stream key: ") if input("Do you want to enter an output stream key? (y/n): ") == "y" else None
     OUTPUT_URL = input("Enter the output URL: ") if input("Do you want to enter an output URL? (y/n): ") == "y" else None
     SECONDARY_OUTPUT_STREAM_KEY = input("Enter the secondary output stream key: ") if input("Do you want to enter a secondary output stream key? (y/n): ") == "y" else None
     SECONDARY_OUTPUT_URL = input("Enter the secondary output URL: ") if input("Do you want to enter a secondary output URL? (y/n): ") == "y" else None
-    VIDEO_BITRATE = float(input("Enter the video bitrate: ")) if input("Do you want to enter a video bitrate? (y/n): ") == "y" else None
+    VIDEO_BITRATE = int(input("Enter the video bitrate: ")) if input("Do you want to enter a video bitrate? (y/n): ") == "y" else None
     VIDEO_BITRATE_MODE = input("Enter the video bitrate mode: (CBR or VBR)") if input("Do you want to enter a video bitrate mode? (y/n): ") == "y" else None
     VIDEO_CODEC = input("Enter the video codec: (H264 or H265)") if input("Do you want to enter a video codec? (y/n): ") == "y" else None
     VIDEO_FRAMES_PER_SECOND = float(input("Enter the video frames per second: ")) if input("Do you want to enter the video frames per second? (y/n): ") == "y" else None
-    VIDEO_HEIGHT = float(input("Enter the video height: ")) if input("Do you want to enter the video height? (y/n): ") == "y" else None
-    VIDEO_WIDTH = float(input("Enter the video width: ")) if input("Do you want to enter the video width? (y/n): ") == "y" else None
+    VIDEO_HEIGHT = int(input("Enter the video height: ")) if input("Do you want to enter the video height? (y/n): ") == "y" else None
+    VIDEO_WIDTH = int(input("Enter the video width: ")) if input("Do you want to enter the video width? (y/n): ") == "y" else None
 
     OUTPUT_TYPE = next((OUTPUT_TYPE for OUTPUT_TYPE in OUTPUT_TYPES if OUTPUT_TYPE['description'] == OUTPUT_TYPE_DESCRIPTION), None)
 

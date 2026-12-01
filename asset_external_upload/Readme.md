@@ -12,7 +12,7 @@ To learn how to download and setup the nomad sdk pip, go to [Nomad SDK PIP](http
 
 ## Asset External Upload
 
-To upload an asset externally, enter the name, with extension, of the asset you want to upload. Then enter the id of the parent directory you want to upload the asset to, the file you want to upload, the ids of the tags you want to add to the asset, and the language id of the asset.
+To upload an asset externally, enter the name, with extension, of the asset you want to upload. Then enter the id of the parent directory you want to upload the asset to, the file you want to upload, the ids of the tags you want to add to the asset, the language id of the asset, and optionally, the upload replace options.
 
 ![](images/asset-external-upload.png)
 

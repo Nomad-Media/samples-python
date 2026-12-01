@@ -22,7 +22,7 @@ To create or update an event, enter 1 when prompted. Then first select whether y
 
 ## Add Live Schedule To Event
 
-To add a live schedule to an event, enter 2 when prompted. Then enter the id of the event you want to add the live schedule to. Next, fill out the rest of the information. Either the Primary Livestream Input, or the Primary Livesteam Input URL is required.
+To add a live schedule to an event, enter 2 when prompted. Then enter the id of the event you want to add the live schedule to. Next, fill out the rest of the information, including the optional status, status message, live channel, override settings, and output profile group. Either the Primary Livestream Input, or the Primary Livesteam Input URL is required.
 
 ![](images/add-live-schedule-to-event.png)
 
@@ -72,7 +72,7 @@ To stop a live schedule of an event, you need to enter the id of the event.
 
 ## Deleting Event Instance
 
-To delete an instance, you need the content id, and the content definition id.
+To delete an instance, enter 7 when prompted. Then enter the id of the event you want to delete. The event content definition id is set in the sample.
 
 ![](images/delete-event-instance.png)
 

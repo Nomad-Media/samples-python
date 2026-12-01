@@ -1,28 +1,14 @@
 ## Prerequisites
 
-- Node package manager (npm).
+- Pip
 
 > 📘 Note
 > 
-> You can download npm [here](https://nodejs.org/en/download).
+> You can download pip [here](https://pip.pypa.io/en/stable/installation/).
 
-## Nomad SDK NPM
+## Nomad SDK PIP
 
-To learn how to download and setup the nomad sdk npm, go to [Nomad SDK NPM](https://github.com/Nomad-Media/nomad-sdk/tree/main/nomad-sdk-npm).
-
-## Setup
-
-To run the Node application, follow these steps:
-```
-npm install
-npm start
-```
-
-Then open a webpage and go to localhost:4200.
-
-## Nomad SDK Files
-
-In the nomad-sdk/js directory there are two versions of the Nomad SDK. There is the sdk.min.js file which is a minified version of the sdk, and the sdk-debug.js file which is a concatenated version of the sdk. The sdk-debug file will show you all the parameter documentation and readable code.
+To learn how to download and setup the nomad sdk pip, go to [Nomad SDK PIP](https://github.com/Nomad-Media/nomad-sdk/tree/main/nomad-sdk-pip).
 
 ## Search
 
@@ -64,7 +50,7 @@ search_results = nomad_sdk.search(None, None, None,
             },  
             {  
                 "name": "image",  
-                "SearchResultFields": [  
+                "searchResultFields": [  
                     {  
                         "name": "fullUrl"  
                     }  
@@ -72,7 +58,7 @@ search_results = nomad_sdk.search(None, None, None,
             },  
       	    {  
                 "name": "movieFile",  
-                "SearchResultFields": [  
+                "searchResultFields": [  
                     {  
                         "name": "fullUrl"  
                     }  

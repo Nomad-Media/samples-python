@@ -12,7 +12,7 @@ To learn how to download and setup the nomad sdk pip, go to [Nomad SDK PIP](http
 
 ## Create Job
 
-To create a job, enter 1 when prompted. Then enter the bucket name, object key, notification callback url, and external id that you want to assign the job. Optionally, enter the asset url, requested tasks and requested transcode profile.
+To create a job, enter 1 when prompted. Then enter the bucket name, object key and notification callback url, and whether you want to replace an existing job. Optionally, enter the external id, asset url, requested tasks and requested transcode profile that you want to assign the job.
 
 ![](images/create_job.png)
 
@@ -22,7 +22,7 @@ To create a job, enter 1 when prompted. Then enter the bucket name, object key, 
 
 ## Create Job Id
 
-To create a job for an asset, enter 2 when prompted. Then enter the asset id and job result url you want to assign to the job. Optionally, enter the external id.
+To create a job for an asset, enter 2 when prompted. Then enter the asset id you want to assign to the job and the job result url. Optionally, enter the external id.
 
 ![](images/create_job_id.png)
 

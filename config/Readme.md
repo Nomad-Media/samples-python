@@ -22,7 +22,7 @@ To clear the server cache, enter clear when prompted.
 
 ## Get Config
 
-To get the current config enter config when prompted. Then enter the type of config you want to retrieve.
+To get the current config enter config when prompted. Then, optionally, enter the type of config you want to retrieve.
 
 ![](images/get-config.png)
 
@@ -39,3 +39,7 @@ To get the current server time, enter time when prompted.
 > 📘 Note
 > 
 > For more information about the API calls used go to [Get Server Time](https://developer.nomad-cms.com/docs/get-server-time)
+
+## Misc Functions
+
+To call any Nomad endpoint that does not have a dedicated SDK function, enter misc when prompted. Then enter the url path, the method, optionally a JSON body, and whether the path is outside of /api.

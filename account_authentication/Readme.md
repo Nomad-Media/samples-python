@@ -10,6 +10,14 @@
 
 To learn how to download and setup the nomad sdk pip, go to [Nomad SDK PIP](https://github.com/Nomad-Media/nomad-sdk/tree/main/nomad-sdk-pip).
 
+## Login
+
+To login, enter 1 for the login function. The sample logs in using the credentials in your config file. If the login credentials are incorrect, you will get a message saying that the login credentials are incorrect.
+
+> 📘 Note
+> 
+> For more information about the API call used go to [Login](https://developer.nomad-cms.com/docs/login)
+
 ## Refresh Token
 
 To refresh your token, enter "refresh" when prompted. You will then get a new token.
@@ -53,3 +61,7 @@ To logout, enter logout at the prompt. You will receive a message stating that y
 > 📘 Note
 > 
 > For more information about the API call used go to [Logout](https://developer.nomad-cms.com/docs/logout)
+
+## Authenticate With SSO
+
+To authenticate with SSO, enter 5 for the authenticate_with_sso function. Then enter the SSO redirect url, or leave it blank and enter the SSO provider, code, state, and session state. If the SSO parameters are valid, you will get a message saying that the SSO authentication was successful.

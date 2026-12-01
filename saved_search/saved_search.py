@@ -10,17 +10,12 @@ import json
 def get_input(prompt, required):
     return input(f"Enter {prompt}: ") if required or input(f"Do you want to add {prompt} (y/n): ") == "y" else None
 
+def get_number(prompt, required, cast=int):
+    value = get_input(prompt, required)
+    return cast(value) if value else None
+
 def get_dict(prompt, keys, required):
     return {key: input(f"Enter {prompt} {key}: ") for key in keys} if required or input(f"Do you want to add {prompt} (y/n): ") == "y" else {}
-
-def get_list(prompt, keys, required):
-    items = []
-    if required or input(f"Do you want to add {prompt} (y/n): ") == "y":
-        while True:
-            items.append({key: input(f"Enter {prompt} {key}: ") for key in keys})
-            if not required or input(f"Do you want to add another {prompt} (y/n): ") == "n":
-                break
-    return items
 
 def get_bool(prompt):
     return True if input(f"{prompt} (y/n): ") == "y" else False
@@ -31,23 +26,23 @@ def add_saved_search():
         FEATURED = get_bool("Is featured")
         BOOKMARKED = get_bool("Is bookmarked")
         PUBLIC = get_bool("Is public")
-        SEQUENCE = get_input("sequence", False)
-        TYPE = get_input("type", False)
+        SEQUENCE = get_number("sequence", False)
+        TYPE = get_number("type (0 = List, 1 = Preview Image, 2 = Header)", False)
         QUERY = get_input("query", False)
-        OFFSET = get_input("offset", False)
-        SIZE = get_input("size", False)
+        OFFSET = get_number("offset", False)
+        SIZE = get_number("size", False)
 
         FILTER_YN = True if input("Do you want to add a filter (y/n)?: ") == "y" else False
         FILTERS = []
         while FILTER_YN:
             FIELD_NAME = input("Enter field name: ")
             OPERATOR = input("Enter operator: ")
-            VALUE = input("Enter value: ")
+            VALUES = input("Enter values (separate by comma): ")
 
             FILTER = { 
                 "fieldName": FIELD_NAME,
                 "operator": OPERATOR,
-                "value": VALUE
+                "values": [value.strip() for value in VALUES.split(",")]
             }
 
             FILTERS.append(FILTER)
@@ -59,12 +54,12 @@ def add_saved_search():
         while True:
             if input("Do you want to sort a field (y/n): ") == "y":
                 SORT_FIELDS_NAME = input("Enter a field name you want to sort by: ")
-                SORT_FIELDS_ORDER = input("Enter the order you want to sort the field by (ascending/descending): ")
+                SORT_FIELDS_ORDER = input("Enter the order you want to sort the field by (Ascending/Descending): ").capitalize()
 
                 SORT_FIELDS.append(
                     {
                         "fieldName": SORT_FIELDS_NAME, 
-                        "sortOrder": SORT_FIELDS_ORDER
+                        "sortType": SORT_FIELDS_ORDER
                     })
             else:
                 break
@@ -81,7 +76,7 @@ def add_saved_search():
                     break
 
         SIMILAR_ASSET_ID = get_input("similar asset id", False)
-        MIN_SCORE = get_input("minimum score", False)
+        MIN_SCORE = get_number("minimum score", False, float)
         EXCLUDE_TOTAL_RECORD_COUNT = get_bool("Exclude total record count")
         FILTER_BINDER = get_input("filter binder", False)
 
@@ -120,20 +115,20 @@ def get_saved_searches():
 def get_search_saved():
     try:
         QUERY = get_input("query", False)
-        OFFSET = get_input("offset", False)
-        SIZE = get_input("size", False)
+        OFFSET = get_number("offset", False)
+        SIZE = get_number("size", False)
         
         FILTER_YN = True if input("Do you want to add a filter (y/n)?: ") == "y" else False
         FILTERS = []
         while FILTER_YN:
             FIELD_NAME = input("Enter field name: ")
             OPERATOR = input("Enter operator: ")
-            VALUE = input("Enter value: ")
+            VALUES = input("Enter values (separate by comma): ")
 
             FILTER = { 
                 "fieldName": FIELD_NAME,
                 "operator": OPERATOR,
-                "value": VALUE
+                "values": [value.strip() for value in VALUES.split(",")]
             }
 
             FILTERS.append(FILTER)
@@ -145,12 +140,12 @@ def get_search_saved():
         while True:
             if input("Do you want to sort a field (y/n): ") == "y":
                 SORT_FIELDS_NAME = input("Enter a field name you want to sort by: ")
-                SORT_FIELDS_ORDER = input("Enter the order you want to sort the field by (ascending/descending): ")
+                SORT_FIELDS_ORDER = input("Enter the order you want to sort the field by (Ascending/Descending): ").capitalize()
 
                 SORT_FIELDS.append(
                     {
                         "fieldName": SORT_FIELDS_NAME, 
-                        "sortOrder": SORT_FIELDS_ORDER
+                        "sortType": SORT_FIELDS_ORDER
                     })
             else:
                 break
@@ -167,7 +162,7 @@ def get_search_saved():
                     break
 
         SIMILAR_ASSET_ID = get_input("similar asset id", False)
-        MIN_SCORE = get_input("minimum score", False)
+        MIN_SCORE = get_number("minimum score", False, float)
         EXCLUDE_TOTAL_RECORD_COUNT = get_bool("Exclude total record count")
         FILTER_BINDER = get_input("filter binder", False)
 
@@ -195,7 +190,7 @@ def patch_saved_search():
         FEATURED = get_bool("Is featured")
         BOOKMARKED = get_bool("Is bookmarked")
         PUBLIC = get_bool("Is public")
-        SEQUENCE = get_input("sequence", False)
+        SEQUENCE = get_number("sequence", False)
 
         SAVED_SEARCH = nomad_sdk.patch_saved_search(ID, NAME, FEATURED, BOOKMARKED,
                                                     PUBLIC, SEQUENCE)
@@ -211,13 +206,43 @@ def update_saved_search():
         FEATURED = get_bool("Is featured")
         BOOKMARKED = get_bool("Is bookmarked")
         PUBLIC = get_bool("Is public")
-        SEQUENCE = get_input("sequence", False)
-        TYPE = get_input("type", False)
+        SEQUENCE = get_number("sequence", False)
+        TYPE = get_number("type (0 = List, 1 = Preview Image, 2 = Header)", False)
         QUERY = get_input("query", False)
-        OFFSET = get_input("offset", False)
-        SIZE = get_input("size", False)
-        FILTERS = get_list("filter", ["fieldName", "operator", "value"], False)
-        SORT_FIELDS = get_list("sort field", ["fieldName", "sortType"], False)
+        OFFSET = get_number("offset", False)
+        SIZE = get_number("size", False)
+
+        FILTER_YN = True if input("Do you want to add a filter (y/n)?: ") == "y" else False
+        FILTERS = []
+        while FILTER_YN:
+            FIELD_NAME = input("Enter field name: ")
+            OPERATOR = input("Enter operator: ")
+            VALUES = input("Enter values (separate by comma): ")
+
+            FILTER = { 
+                "fieldName": FIELD_NAME,
+                "operator": OPERATOR,
+                "values": [value.strip() for value in VALUES.split(",")]
+            }
+
+            FILTERS.append(FILTER)
+
+            if input("Do you want to add another field (y/n)?: ") != "y": 
+                break
+
+        SORT_FIELDS = []
+        while True:
+            if input("Do you want to sort a field (y/n): ") == "y":
+                SORT_FIELDS_NAME = input("Enter a field name you want to sort by: ")
+                SORT_FIELDS_ORDER = input("Enter the order you want to sort the field by (Ascending/Descending): ").capitalize()
+
+                SORT_FIELDS.append(
+                    {
+                        "fieldName": SORT_FIELDS_NAME, 
+                        "sortType": SORT_FIELDS_ORDER
+                    })
+            else:
+                break
         
         RESULT_FIELDS_YN = True if input("Do you want to enter the names of the fields you want to "\
                                       "include in your search results (y/n)?: ") == "y" else False
@@ -231,7 +256,7 @@ def update_saved_search():
                     break
 
         SIMILAR_ASSET_ID = get_input("similar asset id", False)
-        MIN_SCORE = get_input("minimum score", False)
+        MIN_SCORE = get_number("minimum score", False, float)
         EXCLUDE_TOTAL_RECORD_COUNT = get_bool("Exclude total record count")
         FILTER_BINDER = get_input("filter binder", False)
 

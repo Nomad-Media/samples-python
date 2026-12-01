@@ -20,9 +20,25 @@ To archive an asset, enter 1 when prompted. Then enter the id of the asset you w
 > 
 > For more information about the API call used got to [Archives Asset](https://developer.nomad-cms.com/docs/archive-asset)
 
+## Auto Clip Asset
+
+To automatically clip an asset, enter 43 when prompted. Then enter the id of the asset you want clipped and whether or not to run the auto clip as a background job. Optionally, add clip options: the title, output folder id, tags, collections, related content, internal master manifest url, similarity threshold override, and whether or not to do a full scan and submit the clip job.
+
+> 📘 Note
+> 
+> For more information about the API call used got to [Auto Clip Asset](https://developer.nomad-cms.com/docs/auto-clip-asset)
+
+## Build Media
+
+To build media, enter 2 when prompted. Then enter the source(s), each with a source asset id, start time code, and end time code, and the id of the destination folder. Optionally, enter the title, tags, collections, related contents, video bitrate, and the id of each audio track.
+
+> 📘 Note
+> 
+> For more information about the API call used got to [Build Media](https://developer.nomad-cms.com/docs/build-media)
+
 ## Clip Asset
 
-To clip an asset, enter 3 when prompted. Then enter the id of the asset you want clipped, the start and end time code of the clip, the title of the clip, and the id of the folder where you want the clip to be saved to. Optionally, add any tags, collections, related content to the clip and the video bitrate and audio tracks.
+To clip an asset, enter 3 when prompted. Then enter the id of the asset you want clipped, the start and end time code of the clip, the title of the clip, and the id of the folder where you want the clip to be saved to. Optionally, add any tags, collections, related content to the clip and the video bitrate and the id of each audio track. Then enter whether or not to use HLS segment based clipping.
 
 ![](images/clip-asset.png)
 
@@ -42,7 +58,7 @@ To copy an asset, enter 4 when prompted. Then enter the id of the asset you want
 
 ## Create Annotation
 
-To create an annotation, enter 5 when prompted. Then enter the id of the asset you want annotated, the start time code, optionally the end time code, the first and second keyword, the description, the country id and description, and optionally the content id and image url.
+To create an annotation, enter 5 when prompted. Then enter the id of the asset you want annotated, the start time code, and optionally the end time code, title, summary, description, content id, and image url.
 
 ![](images/create-annotation.png)
 
@@ -170,6 +186,14 @@ To get all of the asset ad breaks in an asset, enter 17 when prompted. Then ente
 > 
 > For more information about the API call used got to [Get Asset Ad Break](https://developer.nomad-cms.com/docs/get-asset-ad-breaks)
 
+## Get Asset Child Nodes
+
+To get the child nodes of an asset, enter 18 when prompted. Then enter the id of the asset, the id of the folder, the sort column, whether or not to sort in descending order, the page index, and the page size.
+
+> 📘 Note
+> 
+> For more information about the API call used got to [Get Asset Child Nodes](https://developer.nomad-cms.com/docs/get-asset-child-nodes)
+
 ## Get Asset Details
 
 To get the details of an asset, enter 19 when prompted. Then enter the id of the asset you want to get the details of.
@@ -209,6 +233,22 @@ To get the parent folders of an asset, enter 22 when prompted. Then enter the id
 > 📘 Note
 > 
 > For more information about the API call used got to [Get Asset Parent Folders](https://developer.nomad-cms.com/docs/get-asset-parent-folders)
+
+## Get Asset Screenshot Details
+
+To get the details of an asset screenshot, enter 23 when prompted. Then enter the id of the asset, the id of the segment, and the id of the screenshot you want to get the details of.
+
+> 📘 Note
+> 
+> For more information about the API call used got to [Get Asset Screenshot Details](https://developer.nomad-cms.com/docs/get-asset-screenshot-details)
+
+## Get Asset Segment Details
+
+To get the details of an asset segment, enter 24 when prompted. Then enter the id of the asset and the id of the segment you want to get the details of.
+
+> 📘 Note
+> 
+> For more information about the API call used got to [Get Asset Segment Details](https://developer.nomad-cms.com/docs/get-asset-segment-details)
 
 ## Get User Upload Parts
 
@@ -250,9 +290,17 @@ To index an asset, enter 28 when prompted. Then enter the id of the asset you wa
 > 
 > For more information about the API call used got to [Index Asset](https://developer.nomad-cms.com/docs/index-asset)
 
+## Local Restore Asset
+
+To locally restore an asset, enter 29 when prompted. Then enter the id of the asset you want to restore. Optionally, enter the profile and the source asset ids.
+
+> 📘 Note
+> 
+> For more information about the API call used got to [Local Restore Asset](https://developer.nomad-cms.com/docs/local-restore-asset)
+
 ## Move Asset
 
-To move an asset, enter 30 when prompted. Then enter the id of the asset you want to move, and the id of the folder you want to move the asset to.
+To move an asset, enter 30 when prompted. Then enter the id of the asset you want to move, and the id of the folder you want to move the asset to. Optionally, enter the new name of the asset, the batch action, content definition id, schema name, and whether or not to have the resolver exempt.
 
 ![](images/move-asset.png)
 
@@ -262,13 +310,21 @@ To move an asset, enter 30 when prompted. Then enter the id of the asset you wan
 
 ## Record Asset Tracking Beacon
 
-To record an asset tracking beacon, enter 31 when prompted. Then enter the id of the asset you want to get the recording tracking beacon of, the tracking event of the beacon, the id of the content and live channel, and the seconds.
+To record an asset tracking beacon, enter 31 when prompted. Then enter the id of the asset you want to get the recording tracking beacon of, the tracking event of the beacon, the id of the live channel, optionally the id of the content, the seconds, and optionally the id of the profile.
 
 ![](images/record-asset-tracking-beacon.png)
 
 > 📘 Note
 > 
 > For more information about the API call used got to [Record Asset Tracking Beacon](https://developer.nomad-cms.com/docs/record-asset-tracking-beacon)
+
+## Register Asset
+
+To register an asset, enter 32 when prompted. Then enter the id of the asset, the id of the parent, the bucket name, and the object key. Optionally, enter the display object key, e tag, tag ids, collection ids, related content ids, sequencer, asset status, storage class, asset type, content length, storage event name, created date, and storage source ip address. Then enter whether or not to start the media processor and whether or not to delete missing assets. Optionally, add custom attributes as key/value pairs.
+
+> 📘 Note
+> 
+> For more information about the API call used got to [Register Asset](https://developer.nomad-cms.com/docs/register-asset)
 
 ## Reprocess Asset
 
@@ -302,7 +358,7 @@ To share an asset, enter 35 when prompted. Then enter the id of the asset you wa
 
 ## Start Workflow
 
-To start a workflow, enter 36 when prompted. Then enter the key value for the action argument and the id(s) you want to start the workflow of.
+To start a workflow, enter 36 when prompted. Then enter the key and value of each action argument and the id(s) you want to start the workflow of.
 
 ![](images/start-workflow.png)
 
@@ -310,9 +366,17 @@ To start a workflow, enter 36 when prompted. Then enter the key value for the ac
 > 
 > For more information about the API call used got to [Start Workflow](https://developer.nomad-cms.com/docs/start-workflow)
 
+## Transcribe Asset
+
+To transcribe an asset, enter 37 when prompted. Then enter the id of the asset you want to transcribe and the id of the transcript. Optionally, add transcript entries, each with a start time code and content.
+
+> 📘 Note
+> 
+> For more information about the API call used got to [Transcribe Asset](https://developer.nomad-cms.com/docs/transcribe-asset)
+
 ## Update Annotation
 
-To update an annotation, enter 38 when prompted. Then enter the id of the asset the annotation is in and the id of the annotation.
+To update an annotation, enter 38 when prompted. Then enter the id of the asset the annotation is in and the id of the annotation. Optionally, enter the start time code, end time code, title, summary, description, content id, and image url.
 
 ![](images/update-annotation.png)
 
@@ -322,7 +386,7 @@ To update an annotation, enter 38 when prompted. Then enter the id of the asset 
 
 ## Update Asset
 
-To update an asset, enter 39 when prompted. Then enter the id of the asset you want to update and the display name, display date, available start date, available end date, and/or any additional properties you want to update. 
+To update an asset, enter 39 when prompted. Then enter the id of the asset you want to update and the display name, display date, available start date, available end date, and/or any additional properties you want to update. Optionally, enter whether or not the available start date and available end date are specified.
 
 ![](images/update-asset.png)
 
@@ -352,7 +416,7 @@ To update an asset's language, enter 41 when prompted. Then enter the id of the 
 
 ## Update Asset Security
 
-To update an asset's security, enter 42 when propted. Then enter the id of the asset you want to update the security of, whether or not you want to inherit the security of the parent, and the security group(s) and user(s).
+To update an asset's security, enter 42 when propted. Then enter the id of the asset you want to update the security of, whether or not you want to inherit the security of the parent, the security group(s) and user(s), and whether or not to clear the public expiration date.
 
 ![](images/update-asset-security.png)
 

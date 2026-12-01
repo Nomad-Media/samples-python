@@ -12,7 +12,7 @@ To learn how to download and setup the nomad sdk pip, go to [Nomad SDK PIP](http
 
 ## Delete User
 
-To delete a user enter 1 for the delete_user function. Then enter the id of the user you want to delete. If you leave the id blank, it will delete the current user.
+To delete a user enter 1 for the delete_user function. Then enter the id of the user you want to delete.
 
 ![](images/delete-user.png)
 
@@ -112,10 +112,18 @@ To delete a user's session data, enter 10 for the delete_user_session_data funct
 
 ## Delete User Video Tracking Data
 
-To delete a user's video tracking data, enter 11 for the delete_user_video_tracking_data function. Then enter the id of the user you want to delete the user's video tracking data of. If you leave the id blank, it will delete the current user's video tracking data. Then enter the asset id, content id, video tracking attribute id, id, is first quartile, is midpoint, is third quartile, is complete, is hidden, is live stream, max second, last second, total second, last beacon date and/or key name of the video tracking data you want to delete.
+To delete a user's video tracking data, enter 11 for the delete_user_video_tracking_data function. Then enter the id of the user you want to delete the user's video tracking data of. If you leave the id blank, it will delete the current user's video tracking data. Then enter the asset id, content id, video tracking attribute (Undefined, Watchlist or LiveStream), id, is first quartile, is midpoint, is third quartile, is complete, is hidden, is live stream, max second, last second, total second, last beacon date and/or key name of the video tracking data you want to delete.
 
 ![](images/delete-user-video-tracking-data.png)
 
 > 📘 Note
 > 
 > For more information about the API calls used go to [Delete User Video Tracking Data](https://developer.nomad-cms.com/docs/delete-user-video-tracking-data)
+
+## Delete User Share Data
+
+To delete a user's share data, enter 12 for the delete_user_share_data function. Then enter the id of the user you want to delete the user's share data of.
+
+> 📘 Note
+> 
+> For more information about the API calls used go to [Delete User Share Data](https://developer.nomad-cms.com/docs/delete-user-share-data)

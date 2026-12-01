@@ -14,14 +14,26 @@ def get_input(prompt, required):
 def get_bool(prompt):
     return True if input(f"{prompt} (y/n): ") == "y" else False
 
+def get_list(prompt, required):
+    value = get_input(f"{prompt} (separated by comma)", required)
+    return value.replace(" ", "").split(",") if value else None
+
+def get_lookup_list(prompt, required):
+    ids = get_list(f"{prompt} ids", required)
+    return [{"id": id} for id in ids] if ids else None
+
+def get_json(prompt, required):
+    value = get_input(f"{prompt} (JSON)", required)
+    return json.loads(value) if value else None
+
 def create_media_builder():
     try:
         NAME = get_input("name", True)
         DESTINATION_FOLDER_ID = get_input("destination folder id", False)
-        COLLECTIONS = get_input("collections", False)
-        RELATED_CONTENTS = get_input("related contents", False)
-        TAGS = get_input("tags", False)
-        PROPERTIES = get_input("properties", False)
+        COLLECTIONS = get_lookup_list("collection", False)
+        RELATED_CONTENTS = get_lookup_list("related content", False)
+        TAGS = get_lookup_list("tag", False)
+        PROPERTIES = get_json("properties", False)
 
         MEDIA_BUILD = nomad_sdk.create_media_builder(NAME, DESTINATION_FOLDER_ID, COLLECTIONS,
             RELATED_CONTENTS, TAGS, PROPERTIES)
@@ -37,7 +49,7 @@ def create_media_builder_item():
         START_TIME_CODE = get_input("start time code", False)
         END_TIME_CODE = get_input("end time code", False)
         SOURCE_ANNOTATION_ID = get_input("source annotation id", False)
-        RELATED_CONTENTS = get_input("related contents", False)
+        RELATED_CONTENTS = get_list("related contents", False)
 
         MEDIA_BUILD_ITEM = nomad_sdk.create_media_builder_item(MEDIA_BUILDER_ID, SOURCE_ASSET_ID,
             START_TIME_CODE, END_TIME_CODE, SOURCE_ANNOTATION_ID, RELATED_CONTENTS)
@@ -102,9 +114,9 @@ def duplicate_media_builder():
         MEDIA_BUILDER_ID = get_input("media builder id", True)
         NAME = get_input("name", True)
         DESTINATION_FOLDER_ID = get_input("destination folder id", False)
-        COLLECTIONS = get_input("collections", False)
-        RELATED_CONTENTS = get_input("related contents", False)
-        PROPERTIES = get_input("properties", False)
+        COLLECTIONS = get_lookup_list("collection", False)
+        RELATED_CONTENTS = get_lookup_list("related content", False)
+        PROPERTIES = get_json("properties", False)
 
         MEDIA_BUILD = nomad_sdk.duplicate_media_builder(MEDIA_BUILDER_ID, NAME, DESTINATION_FOLDER_ID,
             COLLECTIONS, RELATED_CONTENTS, PROPERTIES)
@@ -165,10 +177,10 @@ def update_media_builder():
         MEDIA_BUILDER_ID = get_input("media builder id", True)
         NAME = get_input("name", False)
         DESTINATION_FOLDER_ID = get_input("destination folder id", False)
-        COLLECTIONS = get_input("collections", False)
-        RELATED_CONTENTS = get_input("related contents", False)
-        TAGS = get_input("tags", False)
-        PROPERTIES = get_input("properties", False)
+        COLLECTIONS = get_lookup_list("collection", False)
+        RELATED_CONTENTS = get_lookup_list("related content", False)
+        TAGS = get_lookup_list("tag", False)
+        PROPERTIES = get_json("properties", False)
 
         MEDIA_BUILD = nomad_sdk.update_media_builder(MEDIA_BUILDER_ID, NAME, DESTINATION_FOLDER_ID,
             COLLECTIONS, RELATED_CONTENTS, TAGS, PROPERTIES)

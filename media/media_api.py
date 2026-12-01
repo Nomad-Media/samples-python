@@ -8,6 +8,10 @@ import json
 def get_input(prompt, required):
     return input(f"Enter {prompt}: ") if required or input(f"Do you want to add {prompt} (y/n): ") == "y" else None
 
+def get_number(prompt, required, cast=int):
+    value = get_input(prompt, required)
+    return cast(value) if value else None
+
 def get_bool(prompt):
     return True if input(f"{prompt} (y/n): ") == "y" else False
 
@@ -101,8 +105,9 @@ def get_media_group():
         MEDIA_GROUP_ID = get_input("media group id", True)
 
         MEDIA_GROUP_FILTERS = get_list("filter", False)
+        LANGUAGE_ID = get_input("language id", False)
 
-        MEDIA_GROUP = nomad_sdk.get_media_group(MEDIA_GROUP_ID, MEDIA_GROUP_FILTERS)
+        MEDIA_GROUP = nomad_sdk.get_media_group(MEDIA_GROUP_ID, MEDIA_GROUP_FILTERS, LANGUAGE_ID)
 
         print(json.dumps(MEDIA_GROUP, indent=4))
     except:
@@ -130,7 +135,9 @@ def get_my_group():
     try:
         GROUP_ID = get_input("group id", True)
 
-        MY_GROUP = nomad_sdk.get_my_group(GROUP_ID)
+        MY_GROUP_FILTERS = get_list("filter", False)
+
+        MY_GROUP = nomad_sdk.get_my_group(GROUP_ID, MY_GROUP_FILTERS)
 
         print(json.dumps(MY_GROUP, indent=4))
     except:
@@ -150,12 +157,12 @@ def media_search():
     try:
         SEARCH_QUERY = get_input("search query", False)
         id_input = get_input("Ids (separated by comma)", False)
-        IDS = id_input.split(",") if id_input else None
+        IDS = [id.strip() for id in id_input.split(",")] if id_input else None
         SORT_FIELDS = []
         if input("Do yo want to add a sort field (y/n): ") == "y":
             while True:
                 SORT_FIELDS_NAME = input("Enter the field name you want to sort by: ")
-                SORT_FIELDS_ORDER = input("Enter the order you want to sort the field by (ascending/descending)")
+                SORT_FIELDS_ORDER = input("Enter the order you want to sort the field by (Ascending/Descending): ").capitalize()
 
                 SORT_FIELDS.append({
                     "fieldName": SORT_FIELDS_NAME,
@@ -164,8 +171,8 @@ def media_search():
                 if input("Do yo want to add another sort field (y/n): ") == "n":
                     break
 
-        OFFSET = get_input("offset", False)
-        SIZE = get_input("size", False)
+        OFFSET = get_number("offset", False)
+        SIZE = get_number("size", False)
 
         MEDIA = nomad_sdk.media_search(SEARCH_QUERY, IDS, SORT_FIELDS,
                                        OFFSET, SIZE)

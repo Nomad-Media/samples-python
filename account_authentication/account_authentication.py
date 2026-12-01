@@ -19,6 +19,23 @@ def refresh_token():
     except:
         raise Exception
 
+def authenticate_with_sso():
+    try:
+        SSO_REDIRECT_URL = input("Enter SSO redirect url (press enter to use provider, code, state and session state instead): ")
+        if SSO_REDIRECT_URL == "":
+            nomad_sdk.sso_redirect_url = None
+            nomad_sdk.sso_provider = input("Enter SSO provider: ")
+            nomad_sdk.sso_code = input("Enter SSO code: ")
+            nomad_sdk.sso_state = input("Enter SSO state: ")
+            nomad_sdk.sso_session_state = input("Enter SSO session state: ")
+        else:
+            nomad_sdk.sso_redirect_url = SSO_REDIRECT_URL
+
+        nomad_sdk.authenticate_with_sso()
+        print("SSO authentication successful")
+    except:
+        raise Exception()
+
 def reset_password():
     try:
         nomad_sdk.forgot_password()
@@ -63,10 +80,11 @@ functions = {
     "1": login,
     "2": refresh_token,
     "3": reset_password,
-    "4": logout
+    "4": logout,
+    "5": authenticate_with_sso
 }
 
-if __name__ == "___":
+if __name__ == "__main__":
     print("Which function do you want to run?")
     for key, value in functions.items():
         print(f"{key}: {value.__name__}")
